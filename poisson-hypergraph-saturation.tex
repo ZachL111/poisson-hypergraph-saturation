@@ -1,0 +1,2505 @@
+% Compile once with Tectonic or twice with pdfLaTeX. All references are embedded below.
+\documentclass[11pt,letterpaper,twoside]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.26in,textheight=8.75in,centering,
+            headheight=14pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{23,55,87}
+\usepackage[colorlinks,linkcolor=ink,citecolor=ink,urlcolor=ink,
+    pdfauthor={Zachary J. Lewis},
+    pdftitle={Poisson De Bruijn Identities, Hypergraph Entropy Saturation, and Impossibility of Vertex-Ordered Wu Inequalities},
+    pdfsubject={Discrete probability and information theory},
+    pdfkeywords={Poisson De Bruijn identity, modified logarithmic Sobolev inequality, total correlation, hypergraph entropy saturation, spread hypergraphs, Cauchy MDS matrices}]{hyperref}
+\urlstyle{same}
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{2.0em}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=6000
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\TC}{\operatorname{TC}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\Mult}{\operatorname{Mult}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\CP}{\operatorname{CP}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Part}{\operatorname{Part}}
+\newcommand{\WuRHS}{\operatorname{Wu\text{-}RHS}}
+\newcommand{\WuEndpt}{\operatorname{Wu\text{-}Endpt}}
+\newcommand{\PoisfDiv}{\operatorname{Pois\text{-}fDiv}}
+\newcommand{\OrdWu}{\operatorname{Ordered\text{-}Wu}}
+\newcommand{\OrdWuEndpt}{\operatorname{Ordered\text{-}Wu\text{-}Endpt}}
+\newcommand{\PercWu}{\operatorname{Perc\text{-}Wu}}
+\newcommand{\PercWuEndpt}{\operatorname{Perc\text{-}Wu\text{-}Endpt}}
+\newcommand{\bdelta}{\boldsymbol{\delta}}
+\newcommand{\bt}{\mathbf{t}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bS}{\mathbf{S}}
+\newcommand{\balpha}{\boldsymbol{\alpha}}
+\newcommand{\bbeta}{\boldsymbol{\beta}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\dBern}{d_{\mathrm{Bern}}}
+
+\makeatletter
+\def\ps@paper{%
+ \def\@oddhead{\normalfont\small\color{ink}\hfil
+    \textsc{Poisson De Bruijn Identities and Hypergraph Entropy Saturation}\hfil\llap{\thepage}}%
+ \def\@evenhead{\normalfont\small\color{ink}\rlap{\thepage}\hfil
+    \textsc{Zachary J. Lewis}\hfil}%
+ \let\@oddfoot\@empty\let\@evenfoot\@empty}
+\makeatother
+\pagestyle{paper}
+
+\begin{document}
+
+\thispagestyle{plain}
+\vspace*{-1.5em}
+\begin{center}
+  {\color{ink}\LARGE\bfseries Poisson De Bruijn Identities, Hypergraph Entropy\\[2pt]
+      Saturation, and Impossibility of\\[2pt]
+      Vertex-Ordered Wu Inequalities\par}
+  \vspace{0.6em}
+  {\large Zachary J. Lewis\par}
+  \vspace{.18em}
+  {\small Independent researcher\quad
+     \href{mailto:zachthinksmedia@gmail.com}{\texttt{zachthinksmedia@gmail.com}}\par}
+  \vspace{.3em}
+  {\small December 2026\par}
+\end{center}
+\vspace{-0.6em}
+
+\begin{abstract}
+Let $W$ be a random nonempty subset of a finite vertex set $\cA$ with
+$1 \le |W| \le K$ almost surely, marginal inclusion probabilities
+$\pi_v := \Pr(v \in W) > 0$, and subset inclusion probabilities
+$p_I := \Pr(I \subset W)$. For a rate scale $s > 0$, let
+$H_1^{(s)} := \sum_{w \neq \emptyset} N_w \1_w \sim \CP(s p)$ be the
+compound-Poisson hypergraph histogram on $\Z_{\ge 0}^{\cA}$, and let
+$\TC(H_1^{(s)}) := D_{\KL}(H_1^{(s)} \| \bigotimes_{v \in \cA} \Pois(s\pi_v))$
+be its total correlation. We study when $H_1^{(s)}$ achieves sublinear entropy
+saturation, $P_s - H(H_1^{(s)}) / s = o(\E|W|\log K)$ (where
+$P_s := \sum_{v \in \cA} \pi_v \log(1 / (s\pi_v))$), under the Uniform
+Subset-Spread Condition~(S): $m p_I \le e \prod_{u \in I}(m\pi_u)$ for all
+nonempty $I \subset \cA$ at critical scale $m > 0$, across the multiplicity
+regime $s = r m$ with $r = K^\rho$, $\rho \in [0, 1)$.
+
+We establish four self-contained results. First, we prove an exact six-line
+continuous-time Poisson vertex-percolation De~Bruijn ODE identity expressing
+$s^{-1}\TC(\widetilde{H}_1^{(s)}(\bdelta)) = \int_0^1 g_{\bdelta}(u)\, du$ for
+every finite hypergraph and every monomer-doping vector
+$\bdelta \in [0, \infty)^{\cA}$ (including zero doping $\bdelta = \mathbf{0}$),
+showing that $g_{\bdelta}(u)$ is monotone non-decreasing on $(0, 1]$ (yielding
+a two-line proof of Wu's Poisson modified logarithmic Sobolev inequality as the
+crude $u = 1$ endpoint), identically invariant under arbitrary finite
+single-multiplicity pool blowups $(D_i)$ at every $u \in (0, 1]$, and
+two-sidedly equivalent up to an additive $\E|W|$ slack to the percolation
+$f$-divergence integral $\PercWuEndpt(\bdelta)$. Second, we prove exact
+sublinear entropy saturation across five broad hypergraph families: all linear
+spread hypergraphs ($< 1.7437\,\E|W|$ at $\rho = 0$), all heavy-pool
+hypergraphs with $\min_i \mu_i \ge 1$ ($< 0.3863\,\E|W|$ at zero doping with
+zero spread hypothesis), all Steiner $t$-designs $S(t, K, P)$
+($2 \le t \le K / (4\sqrt{\log K})$, all $P > K$) and all Binomial-Mask
+$K$-boxes ($m \ge 1$, $q_0 \in (0, 1]$), all $[K, K - 1]$ parity-check codes
+over arbitrary alphabets $q \ge 2$ and arbitrary $r \ge 1$, and all general
+spread hypergraphs at $s = K m$ ($< 2.3133\,\E|W|$) and
+$s = K\psi(K)^{-1} m$ ($\psi(K) = K^{o(1)}$). Third, we construct an explicit
+strictly regular polynomial-alphabet ($q \in [K^4, 2 K^4]$) cyclically
+symmetrized shift-distinct Cauchy hypergraph family
+$\cF_{\mathrm{cyc}}^*(K, \lfloor K^{1/2}\rfloor, q)$ satisfying strict
+constant-$1$ spread~(S), tiny true saturation gap ($\le 2 K$),
+$s^{-1}\TC \le 3 K + 1$, and direct six-line $\PercWuEndpt(2) = O(K)$ closure,
+yet proving that every unordered, vertex-adaptive, and even arbitrary
+vertex-ordered block-chain-rule Wu Poisson MLSI bound across all $|\cA|!$
+vertex orderings blows up to $\ge (\frac{1}{2} - \rho - o(1)) K \log K$ for
+every $\rho \in [0, 1/2)$. Fourth, we establish the sharp $\rho = 1/2$ phase
+transition on asymmetric Cauchy hypergraphs $\cF_{\mathrm{asym}}(K, a, q)$,
+proving zero-gap unordered Wu MLSI closure across all $q \ge K + 1$ both for
+balanced and linear-fraction parameters ($a \ge K/8$, all $r \ge 1$) via an
+exact Multinomial-Fourier-MDS identity and for all $1 \le a \le K - 1$ down to
+$r \ge \max(1, K^{1/2}/\log K)$ via rate-$1$ Poisson thinning. Standalone
+Python verification (\code{verify.py}) and Mathlib-free Lean~4.33.1 formal
+checks (\code{lean/PoissonHypergraphSaturation.lean}, zero \code{sorry}, zero
+\code{Classical.choice}) accompany this manuscript.
+\end{abstract}
+\vspace{-0.4em}
+
+\noindent\textbf{Authorship and review disclosure.}
+{\small Zachary J. Lewis (\href{mailto:zachthinksmedia@gmail.com}{\code{zachthinksmedia@gmail.com}})
+is the sole human author of this manuscript, developed with AI research
+assistance from Gemini 4 Neon. This manuscript is an unrefereed preprint and has
+not undergone traditional human peer review. See Section~\ref{sec:verify} for the
+exact scope of computational and Lean~4 verification.}
+
+\section{Introduction, Notation, and Main Results}\label{sec:intro}
+
+A fundamental question in discrete probability and information theory is how
+closely the Shannon entropy of a random hypergraph superposition matches the
+entropy of independent vertex arrivals. Consider a random nonempty hyperedge
+$W$ taking values in subsets of a finite vertex set $\cA$ of size
+$1 \le |W| \le K$ almost surely. Drawing $N \sim \Pois(s)$ independent copies
+of $W$ produces the compound-Poisson vertex-occupancy histogram
+$H_1^{(s)} := \sum_{j=1}^N \1_{W_j} \in \Z_{\ge 0}^{\cA}$. Because each
+hyperedge hits every vertex at most once, each coordinate marginal is exactly
+$H_{1, v}^{(s)} \sim \Pois(s\pi_v)$ where $\pi_v := \Pr(v \in W)$. Comparing
+$H_1^{(s)}$ against the independent Poisson product reference
+$Q_{\mathrm{sing}}^{(s)} := \bigotimes_{v \in \cA} \Pois(s\pi_v)$ yields the
+total correlation (Watanabe \cite{watanabe1960})
+\[
+  \TC\!\big(H_1^{(s)}\big)
+  := D_{\KL}\!\big(H_1^{(s)} \,\|\, Q_{\mathrm{sing}}^{(s)}\big)
+  = H\!\big(Q_{\mathrm{sing}}^{(s)}\big) - H\!\big(H_1^{(s)}\big).
+\]
+Expanding $H(Q_{\mathrm{sing}}^{(s)}) = \sum_{v \in \cA} (s\pi_v\log(e/(s\pi_v)) + \E[\log(H_{1,v}^{(s)}!)])$
+directly relates $\TC(H_1^{(s)})$ to the normalized entropy deficit relative to
+the first-order singleton benchmark $P_s := \sum_{v \in \cA} \pi_v\log(1/(s\pi_v))$:
+\begin{equation}\label{eq:gap-tc-exact}
+  P_s - \frac{H(H_1^{(s)})}{s}
+  = \frac{1}{s}\TC\!\big(H_1^{(s)}\big) - \E|W|
+    - \frac{1}{s}\sum_{v \in \cA} \E\!\big[\log(H_{1, v}^{(s)}!)\big]
+  \le \frac{1}{s}\TC\!\big(H_1^{(s)}\big) - \E|W|.
+\end{equation}
+
+A central question is when $H_1^{(s)}$ exhibits \emph{sublinear entropy saturation},
+meaning that $P_s - H(H_1^{(s)})/s = o(\E|W|\log K)$ (or even $O(\E|W|)$) as $K \to \infty$.
+A natural structural hypothesis preventing heavy co-degree clustering is a
+multiplicative spread condition analogous to spread hypergraphs in
+combinatorics (cf.\ Alweiss, Lovett, Wu, and Zhang \cite{alweiss2021}).
+Normalized to a critical rate scale $m > 0$, it asserts that every nonempty
+vertex subset $I \subset \cA$ appears in $W$ at most $e$ times as often as under
+independent vertex inclusions of rate $m\pi_u$. At scale $s = r m$ ($r = K^\rho$,
+$\rho \in [0, 1)$), a natural analytic tool for bounding
+$D_{\KL}(\cdot \| \bigotimes_v \Pois(\lambda_v))$ is Wu's Poisson modified
+logarithmic Sobolev inequality (MLSI) \cite{wu2000} (see also Bobkov and Ledoux
+\cite{bobkovledoux1998}), combined with independent Poisson monomer doping
+$\Xi_{\bdelta}^{(s)}$ to smooth zero-occupancy singularities.
+
+This paper develops the complete structural theory connecting continuous-time
+Poisson vertex percolation, Wu's Poisson MLSI, and hypergraph entropy
+saturation. On the positive side, we discover an exact continuous-time Poisson
+De~Bruijn ODE (analogous to Stam's classical Gaussian De~Bruijn identity
+\cite{stam1959}) showing that total correlation equals an integral
+$\int_0^1 g_{\bdelta}(u)\, du$ over vertex-percolation probability
+$u \in [0, 1]$, whereas Wu's Poisson MLSI is merely the crude $u = 1$ endpoint
+bound $g_{\bdelta}(1)$. Exploiting this percolation integral alongside Fourier,
+$f$-divergence, and Poisson-thinning methods yields sharp saturation bounds
+across linear hypergraphs, heavy-pool hypergraphs, Steiner $t$-designs,
+Binomial-Mask $K$-boxes, $[K, K-1]$ parity-check codes, and general spread
+hypergraphs below $s = K m$. On the negative side, we prove that the gap
+between $\int_0^1 g_{\bdelta}(u)\, du$ and its $u = 1$ endpoint $g_{\bdelta}(1)$
+is unbridgeable in the sub-square-root regime $\rho \in [0, 1/2)$: a single
+explicit, strictly regular, polynomial-alphabet shift-distinct Cauchy
+hypergraph refutes \emph{all} unordered, vertex-adaptive, and even arbitrary
+vertex-ordered block-chain-rule Wu Poisson MLSI bounds across all $|\cA|!$
+vertex orderings, while simultaneously admitting a direct six-line closure via
+our percolation integral at fixed doping $\delta = 2$. Finally, we prove that
+$\rho = 1/2$ is the exact sharp phase transition of asymmetric Cauchy
+hypergraphs, establishing zero-gap unordered Wu MLSI closure across all prime
+powers $q \ge K + 1$ for balanced and linear-fraction parameters ($r \ge 1$)
+and for every $1 \le a \le K - 1$ down to $r \ge \max(1, K^{1/2}/\log K)$.
+
+\subsection{Notation and Core Definitions}\label{subsec:notation}
+
+Throughout this paper, $\log = \ln$ denotes the natural logarithm, and
+$(n)_k := n(n - 1)\cdots(n - k + 1)$ denotes the falling factorial (with
+$(n)_0 := 1$). Let $\cA$ be a finite vertex set and $W$ be a random nonempty
+subset of $\cA$ with $1 \le |W| \le K$ almost surely ($K \ge 2$). Put
+$p(w) := \Pr(W = w)$, $\pi_v := \Pr(v \in W)$ (restricting $\cA$ to
+$\{v : \pi_v > 0\}$ so $\sum_{v \in \cA} \pi_v = \E|W| \le K$), and
+$p_I := \Pr(I \subset W)$ for nonempty $I \subset \cA$.
+
+\begin{definition}[Uniform Subset-Spread Condition~(S)]\label{def:spread}
+For a scale parameter $m > 0$ and any nonempty $I \subset \cA$, define the
+normalized subset co-degree (spread ratio)
+\[
+  r_I^{(m)} := \frac{m\, p_I}{\prod_{u \in I}(m\pi_u)},
+  \qquad
+  r_w^{\mathrm{exact},(m)} := \frac{m\, p(w)}{\prod_{u \in w}(m\pi_u)} \le r_w^{(m)}.
+\]
+We say $(W, m)$ satisfies the \emph{Uniform Subset-Spread Condition}~\textup{(S)}
+if
+\begin{equation}\label{eq:spread-cond}
+  r_I^{(m)} \le e \qquad \text{for every nonempty } I \subset \cA,
+\end{equation}
+and \emph{strict constant-$1$ spread}~\textup{($\mathrm{S}_1$)} if
+$\max_{\emptyset \neq I \subset \cA} r_I^{(m)} = 1$. At rate $s = r m$
+($r > 0$), note $r_I^{(s)} := s p_I / \prod_{u \in I}(s\pi_u) = r^{1 - |I|} r_I^{(m)}$.
+\end{definition}
+
+Fix $s > 0$, and put $\lambda_w := s p(w)$ and $\mu_v := s\pi_v$. Let
+$H_1^{(s)} := \sum_{w \neq \emptyset} N_w \1_w \sim \CP(s p)$ with mutually
+independent $N_w \sim \Pois(\lambda_w)$. For any vertex-adaptive monomer-doping
+vector $\bdelta = (\delta_v)_{v \in \cA} \in [0, \infty)^{\cA}$, let
+$\Xi_{\bdelta}^{(s)} \sim \bigotimes_{v \in \cA} \Pois(\delta_v\mu_v)$ be
+independent of $H_1^{(s)}$ (with $\Pois(0) := \delta_0$), and define
+\[
+  \widetilde{H}_1^{(s)}(\bdelta) := H_1^{(s)} + \Xi_{\bdelta}^{(s)}
+  \quad (\text{PMF } \mu^{(s)}),
+  \qquad
+  \widetilde{Q}_{\mathrm{sing}}^{(s)}(\bdelta)
+  := \bigotimes_{v \in \cA} \Pois(\lambda_v),
+  \qquad
+  \lambda_v := (1 + \delta_v)\mu_v.
+\]
+For uniform doping $\delta_v \equiv \delta$, we write $\widetilde{H}_1^{(s)}(\delta)$
+and $\Xi_\delta^{(s)}$. For each $v \in \cA$, let $W_v$ be drawn independently
+from the size-biased word law $\Pr(W_v = w) = p(w)/\pi_v$ ($w \ni v$), and define
+the size-biased and monomer-link objects (for $\delta_v > 0$, writing
+$q_v^{(\bdelta)}(h) := \E[\Xi_{\delta_v, v}^{(s)} \mid \widetilde{H}_1^{(s)}(\bdelta) = h]$
+for $h_v \ge 1$):
+\begin{align*}
+  P_v^{(s)} &:= \mathcal{L}\big(\widetilde{H}_1^{(s)} + \1_{W_v}\big),
+  &
+  Q_v^{(s)} &:= \mathcal{L}\big(\widetilde{H}_1^{(s)} + \1_v\big), \\
+  M_v^{(s)} &:= \frac{1}{1+\delta_v} P_v^{(s)} + \frac{\delta_v}{1+\delta_v} Q_v^{(s)},
+  &
+  \nu_v^{(s)} &:= \mathcal{L}\big(\widetilde{H}_1^{(s)} + \1_{W_v \setminus \{v\}}\big).
+\end{align*}
+For $\delta > 0$, let $f_\delta(x) := x\log(1 + x/\delta)$ ($x \ge 0$), which
+is strictly convex ($f_\delta''(x) = (2\delta + x)/(\delta + x)^2 > 0$), and
+denote its Csisz\'ar $f$-divergence \cite{csiszar1967} by
+$I_{f_\delta}(P \| Q) := \sum_x Q(x) f_\delta(P(x)/Q(x)) = \E_{x \sim P}[\log(1 + \frac{1}{\delta}\frac{P(x)}{Q(x)})]$.
+
+\begin{definition}[Wu MLSI, Ordered Block-Chain-Rule Wu, and Percolation Functionals]\label{def:functionals}
+For any finite hypergraph $W$, $s > 0$, and $\bdelta \in (0, \infty)^{\cA}$, define
+\begin{align*}
+  \WuRHS(\bdelta)
+  &:= \sum_{v \in \cA} \pi_v\log(1 + \delta_v)
+      + \sum_{v \in \cA} (1 + \delta_v)\pi_v\, D_{\KL}\!\big(M_v^{(s)} \,\|\, Q_v^{(s)}\big), \\
+  \WuEndpt(\bdelta)
+  &:= \sum_{v \in \cA} \pi_v\Big(\log\delta_v + I_{f_{\delta_v}}\!\big(\nu_v^{(s)} \,\|\, \mu^{(s)}\big)\Big), \\
+  \PoisfDiv(\bdelta)
+  &:= \sum_{v \in \cA} \pi_v\Big(\log\delta_v
+      + I_{f_{\delta_v}}\!\big(\Xi_{\bdelta}^{(s)} + \1_{W_v \setminus \{v\}} \,\|\, \Xi_{\bdelta}^{(s)}\big)\Big).
+\end{align*}
+For any subset $U \subset \cA$, let $\widetilde{H}_{1, U}^{(s)} := (\widetilde{H}_{1, v}^{(s)})_{v \in U}$
+(PMF $\mu_U^{(s)}$), with restricted laws $P_{v, U}^{(s)}$, $Q_{v, U}^{(s)}$,
+$M_{v, U}^{(s)}$, and $\nu_{v, U}^{(s)}$ defined on $\Z_{\ge 0}^U$ via
+$W_v \cap U$. For any ordered partition $\cB = (B_1, \dots, B_T)$ of $\cA$
+(putting $B_{\le t} := \bigcup_{i=1}^t B_i$), define
+\begin{align*}
+  \OrdWu(\cB, \bdelta)
+  &:= \sum_{v \in \cA} \pi_v\log(1 + \delta_v)
+      + \sum_{t=1}^T \sum_{v \in B_t} (1 + \delta_v)\pi_v\,
+        D_{\KL}\!\big(M_{v, B_{\le t}}^{(s)} \,\|\, Q_{v, B_{\le t}}^{(s)}\big), \\
+  \OrdWuEndpt(\cB, \bdelta)
+  &:= \sum_{v \in \cA} \pi_v\log\delta_v
+      + \sum_{t=1}^T \sum_{v \in B_t} \pi_v\,
+        I_{f_{\delta_v}}\!\big(\nu_{v, B_{\le t}}^{(s)} \,\|\, \mu_{B_{\le t}}^{(s)}\big).
+\end{align*}
+For a vertex ordering $\pi = (v_1, \dots, v_{|\cA|}) \in S_{\cA}$ (the singleton
+partition $(\{v_1\}, \dots, \{v_{|\cA|}\})$), write
+$\OrdWu(\pi, \bdelta)$ and $V_{\le j} := \{v_1, \dots, v_j\}$.
+
+Finally, for any $\bdelta \in [0, \infty)^{\cA}$ and $u \in [0, 1]$, let
+$Z_u = (Z_{u, v})_{v \in \cA}$ be the \emph{vertex-independent $u$-binomial thinning}
+of $\widetilde{H}_1^{(s)}(\bdelta)$ (conditioned on $\widetilde{H}_1^{(s)}(\bdelta) = h$,
+$Z_{u, v} \sim \Bin(h_v, u)$ independently across $v \in \cA$), with law
+$\mu_u(z) := \Pr(Z_u = z)$ and product marginal
+$Q_u := \bigotimes_{v \in \cA} \Pois(u\lambda_v)$. Let $(W_v \setminus \{v\})^{(u)}$
+retain each vertex of $W_v \setminus \{v\}$ independently with probability $u$
+(independent of $Z_u$), and put
+\begin{equation}\label{eq:perc-def}
+  \begin{aligned}
+    \nu_{v, u} &:= \mathcal{L}\!\Big(Z_u + \1_{(W_v \setminus \{v\})^{(u)}}\Big),
+    \qquad
+    M_{v, u} := \frac{1}{1+\delta_v}\nu_{v, u} + \frac{\delta_v}{1+\delta_v}\mu_u, \\
+    g_{\bdelta}(u) &:= \sum_{v \in \cA} (1+\delta_v)\pi_v\, D_{\KL}\!\big(M_{v, u} \,\|\, \mu_u\big).
+  \end{aligned}
+\end{equation}
+Define $\PercWu(\bdelta) := \int_0^1 g_{\bdelta}(u)\, du$, and for
+$\bdelta \in (0, \infty)^{\cA}$,
+\begin{equation}\label{eq:perc-endpt-def}
+  \PercWuEndpt(\bdelta)
+  := \sum_{v \in \cA} \pi_v\log\delta_v
+     + \int_0^1 \sum_{v \in \cA} \pi_v\, I_{f_{\delta_v}}\!\big(\nu_{v, u} \,\|\, \mu_u\big)\, du.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Single-Multiplicity Pool Blowup]\label{def:blowup}
+Let $(\cP, \cE_0, \{\lambda_e\})$ be a finite hypergraph on pool set $\cP$ with
+$e \subset \cP$ (single multiplicity $m_i(e) := \1\{i \in e\} \in \{0, 1\}$ for
+every $e \in \cE_0$), total rate $s = \sum_{e \in \cE_0} \lambda_e$, and pool
+marginals $\mu_i := \sum_{e \ni i} \lambda_e > 0$. For arbitrary finite pool
+sizes $(D_i)_{i \in \cP} \in \Z_{\ge 1}^{\cP}$, its \emph{finite pool blowup}
+on $\cA = \bigsqcup_{i \in \cP} P_i$ ($|P_i| = D_i$) replaces each pool-edge
+$e \in \cE_0$ by all $\prod_{i \in e} D_i$ vertex-edges
+$w \in \prod_{i \in e} P_i$, each with equal rate
+$\lambda_w := \lambda_e / \prod_{i \in e} D_i$. When $D_i \equiv D_0$, we denote
+the blown-up hypergraph by $W^{(D_0)}$.
+\end{definition}
+
+\subsection{Main Results}\label{subsec:main-results}
+
+\begin{theorem}[Exact Poisson Vertex-Percolation De~Bruijn ODE Identity and Obstruction-Free Equivalence]\label{thm:debruijn}
+For every finite hypergraph $W$, every $s > 0$, and every
+$\bdelta \in [0, \infty)^{\cA}$ (including zero doping $\bdelta = \mathbf{0}$):
+\begin{enumerate}
+  \item \textup{(Exact Poisson De~Bruijn ODE and integral identity.)}
+    On $u \in (0, 1)$, $p_u(z) := \mu_u(z)$ satisfies
+    \begin{equation}\label{eq:kolm-ode}
+      \frac{d}{du} p_u(z)
+      = \frac{1}{u}\sum_{v \in \cA} \Big(z_v p_u(z) - (z_v + 1) p_u(z + \1_v)\Big),
+      \qquad
+      \frac{d}{du}\TC(Z_u) = s\, g_{\bdelta}(u),
+    \end{equation}
+    and integrating over $u \in [0, 1]$ yields
+    \begin{equation}\label{eq:perc-wu-exact}
+      \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big)
+      = \int_0^1 g_{\bdelta}(u)\, du
+      = \int_0^1 \sum_{v \in \cA} (1 + \delta_v)\pi_v\, D_{\KL}\!\big(M_{v, u} \,\|\, \mu_u\big)\, du
+      = \PercWu(\bdelta).
+    \end{equation}
+  \item \textup{(Monotonicity and two-line proof of Wu's Poisson MLSI.)}
+    For every $v \in \cA$, both $u \mapsto D_{\KL}(M_{v, u} \| \mu_u)$ and
+    (when $\delta_v > 0$) $u \mapsto I_{f_{\delta_v}}(\nu_{v, u} \| \mu_u)$ are
+    monotone non-decreasing on $(0, 1]$. Consequently,
+    $s^{-1}\TC(\widetilde{H}_1^{(s)}(\bdelta)) = \int_0^1 g_{\bdelta}(u)\, du \le g_{\bdelta}(1) = \sum_{v \in \cA} (1 + \delta_v)\pi_v\, D_{\KL}(M_v^{(s)} \| Q_v^{(s)})$.
+  \item \textup{(Exact finite-$(D_i)$ pool-blowup invariance.)}
+    On any single-multiplicity pool blowup $(\cP, \cE_0)$ with arbitrary finite
+    pool sizes $(D_i)_{i \in \cP}$ and pool-constant doping $\delta_v \equiv \delta_i$,
+    for every $u \in (0, 1]$, every $v \in P_i$, and every $h \in \Z_{\ge 0}^{\cA}$,
+    the likelihood ratio $\nu_{v, u}(h)/\mu_u(h)$ depends solely on the
+    pool-summed vector $S(h) = (\sum_{w \in P_j} h_w)_{j \in \cP}$. Hence
+    $g_{\bdelta}(u)$, $\PercWu(\bdelta)$, and $\PercWuEndpt(\bdelta)$ are
+    identically invariant under arbitrary $(D_i)_{i \in \cP}$.
+  \item \textup{(Exact $O(\E|W|)$ two-sided equivalence.)}
+    For every $\bdelta \in (0, \infty)^{\cA}$, we have both
+    $0 \le \WuEndpt(\bdelta) - \WuRHS(\bdelta) \le \E|W|$ and
+    \begin{equation}\label{eq:perc-equiv}
+      \begin{aligned}
+        \sum_{v \in \cA} \pi_v\log(1 + \delta_v)
+        + \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big)
+        &\le \PercWuEndpt(\bdelta) \\
+        &\le \sum_{v \in \cA} \pi_v\log(1 + \delta_v)
+            + \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big) + \E|W|.
+      \end{aligned}
+    \end{equation}
+    In particular, $\PercWuEndpt(\bdelta)$ is immune to every Wu MLSI
+    impossibility counterexample (including Theorem~\ref{thm:impossibility}) on
+    every saturating hypergraph across all $\rho \in [0, 1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Sublinear Hypergraph Entropy Saturation Across Structured Families]\label{thm:saturation}
+The following unconditional saturation bounds hold:
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(All linear spread hypergraphs, $\rho = 0$.)}
+    If $W$ is a linear hypergraph ($|w \cap w'| \le 1$ for distinct
+    $w, w' \in \supp(W)$) obeying $r_w^{\mathrm{exact},(m)} \le e$ for all
+    $w \in \supp(W)$, and $s \ge m$ satisfies $s \max_{v \in \cA} \pi_v \le 1 - \eta$
+    for some $\eta \in (0, 1)$, then
+    \[
+      P_s - \frac{H(H_1^{(s)})}{s} \le \log\!\left(1 + e + \frac{1}{\eta}\right)\E|W|.
+    \]
+    In particular, whenever $s \max_v \pi_v \le 1/2$,
+    $P_s - H(H_1^{(s)})/s \le \log(3 + e)\,\E|W| < 1.7437\,\E|W|$.
+  \item[\textup{(b)}] \textup{(All heavy-pool hypergraphs, zero doping, zero spread needed.)}
+    For every finite hypergraph $W$ (or single-multiplicity pool blowup
+    $(\cP, \cE_0)$ with pool marginals $\mu_i := \sum_{v \in P_i} \mu_v$) and
+    every $s > 0$, without any spread hypothesis,
+    \[
+      P_s - \frac{H(H_1^{(s)})}{s}
+      \le \frac{1}{s}\TC\!\big(H_1^{(s)}\big) - \E|W|
+      \le \sum_{i \in \cP} \frac{\mu_i}{s}\!\left(\log\!\left(1 + \frac{1}{\mu_i}\right)
+          + \frac{\log(1 + \mu_i)}{\mu_i} - 1\right).
+    \]
+    Whenever $\min_{i \in \cP} \mu_i \ge 1$, this yields
+    $P_s - H(H_1^{(s)})/s \le (2\log 2 - 1)\,\E|W| < 0.3863\,\E|W|$.
+  \item[\textup{(c)}] \textup{(All Steiner $t$-designs and all Binomial-Mask $K$-boxes.)}
+    \begin{itemize}
+      \item For any Steiner $t$-design $S(t, K, P)$ with $K \ge 15$,
+        $2 \le t \le K / (4\sqrt{\log K})$, and arbitrary $P > K$, normalized
+        tightly to strict constant-$1$ spread~\textup{($\mathrm{S}_1$)} at scale
+        $m = P\mu/K$ ($\mu := \max(c_1, c_{t-1}^{1/(K-1)})$,
+        $c_j := (K-1)_j / (P-1)_j$), every $s \ge m$ satisfies
+        \[
+          P_s - \frac{H(H_1^{(s)})}{s}
+          \le \begin{cases}
+            (\sqrt{\log K} + \log 2)\, K & \text{if } \mu \ge e^{-\sqrt{\log K}}, \\
+            (\log 4.5)\, K < 1.51\, K & \text{if } \mu < e^{-\sqrt{\log K}}.
+          \end{cases}
+        \]
+      \item For the Binomial-Mask $K$-box hypergraph (defined in
+        Section~\ref{subsec:steiner-bm}) with arbitrary finite $m \ge 1$,
+        arbitrary $q_0 \in (0, 1]$, arbitrary finite blowup $D \ge 1$, and
+        every $s = r m$ ($r \ge 1$), zero-doping $M_u$-multiset DPI yields
+        $P_s - H(H_1^{(s)})/s \le (2\log 2 - 1) K < 0.3863\, K$. Moreover, via
+        four-line Poisson-shift KL decoupling, for every $q_0 \in (0, 1/2]$,
+        $r \ge 1$, and $\delta > 0$,
+        $\limsup_{m \to \infty} \WuEndpt(\delta) \le K\log(1 + \delta) + \frac{2\sqrt{q_0}}{\delta(1 - q_0)} K$.
+    \end{itemize}
+  \item[\textup{(d)}] \textup{(All $[K, K - 1]$ parity-check codes over arbitrary alphabets $q \ge 2$.)}
+    Let $W$ be uniform on $\{(x_1, \dots, x_K) \in \Z_q^K : x_1 + \dots + x_K \equiv 0 \pmod q\}$
+    with $K \ge 64$, any integer $q \ge 2$, tight spread scale $m_0 := q^{1/(K-1)}$,
+    and any scale $s = r m_0$ ($r \ge 1$). Then at $\delta := 96\log K$,
+    \[
+      P_s - \frac{H(H_1^{(s)})}{s}
+      \le \WuEndpt(96\log K)
+      \le K\log(96\log K) + 5 K
+      = o(K\log K).
+    \]
+  \item[\textup{(e)}] \textup{(Universal sub-$K m$ general saturation.)}
+    For every hypergraph $W$ satisfying Spread Condition~\textup{(S)} at scale
+    $m$, every $s = r m \ge m$, and every $\delta > 0$,
+    \[
+      P_s - \frac{H(H_1^{(s)})}{s}
+      \le \E|W|\log(\delta + e) + \E\big[|W|(|W| - 1)\big]\log\!\left(1 + \frac{1}{\delta r}\right).
+    \]
+    In particular, at $s = K m$ ($\delta = 1$),
+    $P_{K m} - H(H_1^{(K m)})/(K m) \le (\log(1 + e) + 1)\,\E|W| < 2.3133\,\E|W|$;
+    and for any $\psi(K) \ge 1$ with $\psi(K) = K^{o(1)}$, setting
+    $s = K\psi(K)^{-1} m$ and $\delta = \psi(K)$ yields
+    $P_s - H(H_1^{(s)})/s \le (\log(\psi(K) + e) + 1)\,\E|W| = o(\E|W|\log K)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp Impossibility of All Unordered, Vertex-Adaptive, and Vertex-Ordered Wu Inequalities on $\rho \in [0, 1/2)$]\label{thm:impossibility}
+For every integer $K \ge 16$, $a := \lfloor K^{1/2}\rfloor$, and prime power
+$q \in [K^4, 2 K^4]$, there exists an explicit $K$-partite hypergraph
+$\cF_{\mathrm{cyc}}^*(K, a, q)$ on $|\cA| = K q^2 D_0$ vertices (at scale
+$m = q$, $s = r q$, $r = K^\rho$, with optional uniform blowup $D_0 \ge 1$)
+constructed from shift-distinct row-scaled Cauchy matrices over $\F_q$ such that:
+\begin{enumerate}
+  \item Every vertex has identical marginal $\pi_v = (q^2 D_0)^{-1}$, and
+    $\cF_{\mathrm{cyc}}^*(K, a, q)$ obeys strict constant-$1$
+    spread~\textup{($\mathrm{S}_1$)}: $\max_{\emptyset \neq I \subset \cA} r_I^{(m)} = 1$.
+  \item For every $D_0 \ge 1$ (including $D_0 = 1$) and $1 \le r \le K$, its
+    true saturation gap and total correlation are linear in $K$,
+    \[
+      P_s - \frac{H(H_1^{(s)})}{s} \le \log r + \frac{K}{r} + 1 \le 2 K,
+      \qquad
+      \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big) \le 3 K + 1
+      \quad (\forall \bdelta \in [0, \infty)^{\cA}),
+    \]
+    and a direct six-line percolation proof closes it at fixed doping
+    $\delta = 2$ for every $D_0 \ge 1$, $D_0 \to \infty$, and $r \ge 1$:
+    \[
+      \PercWuEndpt(2) \le K\log 2 + 2 K + 6 K^{1/2}\log K = O(K).
+    \]
+  \item Yet for every fixed $\rho \in [0, 1/2)$ ($r = K^\rho$), at $D_0 = 1$,
+    minimizing over all $|\cA|!$ vertex orderings $\pi \in S_{\cA}$ (hence also
+    over all ordered block partitions $\cB$, all unordered $\WuRHS$, and all
+    $\WuEndpt$) and all vertex-adaptive doping vectors
+    $\bdelta \in (0, \infty)^{\cA}$ yields
+    \begin{equation}\label{eq:thm3-imposs}
+      \inf_{\pi \in S_{\cA}} \inf_{\bdelta \in (0, \infty)^{\cA}}
+      \OrdWu(\pi, \bdelta)
+      \ge \left(\frac{1}{2} - \rho - o_K(1)\right) K\log K.
+    \end{equation}
+    Moreover, at every finite blowup $D_0 \ge 1$ and in the collision-free
+    $D_0 \to \infty$ limit, the same lower bound~\eqref{eq:thm3-imposs} holds
+    over all pool-respecting ordered partitions $\cB$ (including all $K!$ part
+    orderings) and all pool-constant $\bdelta \in (0, \infty)^{\cP}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp $\rho = 1/2$ Phase Transition and Zero-Gap Rate-$1$ Thinning Closure on Asymmetric Cauchy Hypergraphs]\label{thm:phase}
+Let $\cF_{\mathrm{asym}}(K, a, q)$ be the asymmetric $a$-vs-$(K - a)$ Cauchy
+hypergraph over $\F_q$ defined in Section~\ref{sec:thm4} ($1 \le a \le K - 1$,
+prime power $q \ge K + 1$, scale $m = q$, $s = r q$, arbitrary finite blowups
+$D_L, D_R \ge 1$), which obeys strict constant-$1$ spread~\textup{($\mathrm{S}_1$)},
+$P_s - H(H_1^{(s)})/s < K$, and $s^{-1}\TC \le 2 K$ (while uniform-$\delta$
+unordered $\WuRHS(\delta)$ blows up to
+$\ge (\frac{1}{2} - \rho - o(1)) K\log K$ at $a = \lfloor K^{1/2}\rfloor$,
+$q \ge \exp(3 K)$ for every $\rho \in [0, 1/2)$). Then unordered
+$\WuEndpt(384\log K)$ achieves zero-gap sublinear saturation across every prime
+power $q \ge K + 1$ in both of the following regimes:
+\begin{enumerate}
+  \item[\textup{(a)}] \textup{(Balanced and linear-fraction parameters, all $r \ge 1$ including $\rho = 0$.)}
+    Whenever $(a \ge K/2, K \ge 64)$, $(a \ge K/4, K \ge 256)$, or
+    $(a \ge K/8, K \ge 1024)$, for every prime power $q \ge K + 1$ and every
+    $r \ge 1$,
+    \[
+      P_s - \frac{H(H_1^{(s)})}{s}
+      \le \WuEndpt(384\log K)
+      \le K\log(384\log K) + 6 K + o_K(K) = o(K\log K).
+    \]
+  \item[\textup{(b)}] \textup{(All $1 \le a \le K - 1$ down to $r \ge \max(1, K^{1/2}/\log K)$ via rate-$1$ Poisson thinning.)}
+    For every $K \ge 64$, every $1 \le a \le K - 1$, every prime power
+    $q \ge K + 1$, and every $r \ge \max(1, K^{1/2}/\log K)$ (covering all
+    $\rho \in [1/2, 1)$ and slightly below $\rho = 1/2$),
+    \[
+      P_s - \frac{H(H_1^{(s)})}{s}
+      \le \WuEndpt(384\log K)
+      \le K\log(384\log K) + 5 K + o_K(K) = o(K\log K).
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{2.35in}>{\raggedright\arraybackslash}p{2.25in}@{}}
+\toprule
+Result & Mechanism & Sharp Quantitative Outcome \\
+\midrule
+Theorem~\ref{thm:debruijn} &
+  Continuous-time Poisson vertex-percolation De~Bruijn ODE ($u \in [0, 1]$) &
+  Exact $s^{-1}\TC = \int_0^1 g_{\bdelta}(u)\, du$ ($\forall \bdelta \ge \mathbf{0}$),
+  finite-$(D_i)$ invariant, $O(\E|W|)$ equivalence with $\PercWuEndpt(\bdelta)$. \\[3pt]
+Theorem~\ref{thm:saturation} &
+  Wu MLSI + overlap master bound, zero-$\delta$ $H^{(v,\mathrm{out})}$ / $M_u$
+  DPI, Fourier--Parseval $\chi^2$ &
+  Linear $< 1.7437\,\E|W|$; heavy-pool $< 0.3863\,\E|W|$; all Steiner $t$-designs
+  \& Binomial-Mask $K$-boxes; all $[K, K-1]$ parity codes; general $s = K m$
+  $< 2.3133\,\E|W|$. \\[3pt]
+Theorem~\ref{thm:impossibility} &
+  Polynomial-$q$ shift-distinct cyclic Cauchy $\cF_{\mathrm{cyc}}^*$ + median
+  split + $\{h_{v_0}=1\}$ exact match &
+  $\inf_{\pi \in S_{\cA}}\inf_{\bdelta} \OrdWu(\pi, \bdelta) \ge (\frac{1}{2} - \rho - o(1)) K\log K$
+  ($\rho < 1/2$), while $\PercWuEndpt(2) = O(K)$. \\[3pt]
+Theorem~\ref{thm:phase} &
+  Multinomial-Fourier-MDS + Charlier overlap + rate-$1$ thinning ($k_0$-dropped) &
+  Zero-gap $\WuEndpt(384\log K) = o(K\log K)$ on $\cF_{\mathrm{asym}}$ for all
+  $q \ge K+1$: $a \ge K/8$ ($r \ge 1$) and all $1 \le a \le K-1$ ($r \ge K^{1/2}/\log K$). \\
+\bottomrule
+\end{tabular}
+\caption{Overview of the four main theorems established in this paper.}
+\label{tab:overview}
+\end{table}
+
+% ============================================================================
+\section{Poisson Vertex-Percolation De Bruijn Identity (\texorpdfstring{Theorem~\ref{thm:debruijn}}{Theorem 1})}\label{sec:thm1}
+% ============================================================================
+
+We first collect three elementary divergence identities used throughout the paper.
+
+\begin{lemma}[Exact $I_{f_\delta}$ Equivalences and Total-Correlation Monotonicity]\label{lem:divergences}
+Let $P \ll Q$ be discrete probability measures with finite divergence, and let
+$\delta > 0$, $M := \frac{1}{1+\delta} P + \frac{\delta}{1+\delta} Q$.
+\begin{enumerate}
+  \item \textup{(Exact $O(1)$ equivalence with skewed KL.)}
+    \begin{equation}\label{eq:ifd-skl-exact}
+      \begin{aligned}
+        0 &\le \big(\log\delta + I_{f_\delta}(P \| Q)\big)
+               - \big(\log(1 + \delta) + (1 + \delta) D_{\KL}(M \| Q)\big) \\
+          &= \delta\log\!\left(1 + \frac{1}{\delta}\right)
+             - \delta\,\E_Q\!\left[\log\!\left(1 + \frac{P}{\delta Q}\right)\right]
+          \le 1.
+      \end{aligned}
+    \end{equation}
+  \item \textup{(Universal $I_{f_\delta} \leftrightarrow D_{\KL}$ sandwich.)}
+    \begin{equation}\label{eq:ifd-kl-sandwich}
+      D_{\KL}(P \| Q)
+      \le \log\delta + I_{f_\delta}(P \| Q)
+      \le \log(1 + \delta) + D_{\KL}(P \| Q).
+    \end{equation}
+  \item \textup{(Total-correlation monotonicity under arbitrary doping.)}
+    For every finite hypergraph $W$, $s > 0$, and $\bdelta \in [0, \infty)^{\cA}$,
+    \begin{equation}\label{eq:tc-dpi}
+      \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big)
+      \le \frac{1}{s}\TC\!\big(H_1^{(s)}\big)
+      \le \left(P_s - \frac{H(H_1^{(s)})}{s}\right) + \E|W| + \frac{1}{2}\sum_{v \in \cA} \pi_v\mu_v.
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+1. Put $r(x) := P(x)/Q(x)$ ($Q$-a.s.), so $M(x)/Q(x) = (r(x) + \delta)/(1 + \delta)$.
+Direct expansion gives $\log\delta + I_{f_\delta}(P \| Q) = \E_P[\log(r + \delta)]$
+and $\log(1 + \delta) + (1 + \delta) D_{\KL}(M \| Q) = \E_P[\log(r + \delta)] + \delta\E_Q[\log(r + \delta)] - \delta\log(1 + \delta)$.
+Subtracting yields
+$\delta\log(1 + \delta) - \delta\E_Q[\log(r + \delta)] = \delta\log(1 + 1/\delta) - \delta\E_Q[\log(1 + r/\delta)]$.
+Concavity of $t \mapsto \log(1 + t/\delta)$ with $\E_Q[r] = 1$ gives
+$\E_Q[\log(1 + r/\delta)] \le \log(1 + 1/\delta)$ (lower bound $\ge 0$), while
+$r \ge 0$ gives $\E_Q[\log(1 + r/\delta)] \ge 0$ (upper bound
+$\le \delta\log(1 + 1/\delta) \le 1$, since $\log(1 + x) \le x$).
+
+2. For $x > 0$, $x \le \delta(1 + x/\delta)$ gives $\log x \le \log\delta + \log(1 + x/\delta)$;
+integrating under $P$ at $x = P/Q$ gives the left inequality of~\eqref{eq:ifd-kl-sandwich}.
+For the right inequality, $\log(1 + \frac{1}{\delta}\frac{P}{Q}) = \log\frac{P}{Q} + \log(\frac{1}{\delta} + \frac{Q}{P})$;
+applying Jensen's inequality under $P$ using $\E_P[Q/P] = \sum_{P(x)>0} Q(x) \le 1$
+gives $I_{f_\delta}(P \| Q) \le D_{\KL}(P \| Q) + \log(1 + 1/\delta)$, and adding
+$\log\delta$ proves~\eqref{eq:ifd-kl-sandwich}.
+
+3. Adding independent $\Xi_{\bdelta}^{(s)}$ is a product Markov channel
+$\bigotimes_{v \in \cA} K_v$ mapping $H_1^{(s)}$ to $\widetilde{H}_1^{(s)}(\bdelta)$
+and $Q_{\mathrm{sing}}^{(s)}$ to $\widetilde{Q}_{\mathrm{sing}}^{(s)}(\bdelta)$.
+Data processing for $D_{\KL}$ \cite{csiszar1967} gives
+$\TC(\widetilde{H}_1^{(s)}(\bdelta)) \le \TC(H_1^{(s)})$. By~\eqref{eq:gap-tc-exact}
+and the elementary bound $\log(k!) = \sum_{j=2}^k \log j \le \sum_{j=2}^k (j - 1) = \binom{k}{2}$
+for all $k \ge 0$, whose expectation under $H_{1, v}^{(s)} \sim \Pois(\mu_v)$ is
+$\frac{1}{2}\mu_v^2$, we obtain~\eqref{eq:tc-dpi}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:debruijn}]
+\emph{Part 1 (Six-line Poisson De~Bruijn ODE).}
+Let $q_h := \Pr(\widetilde{H}_1^{(s)}(\bdelta) = h)$ and
+$\cS := \{z \in \Z_{\ge 0}^{\cA} : \exists h \in \supp(\widetilde{H}_1^{(s)}(\bdelta)) \text{ with } z \le h\}$.
+Note that $\cS$ is downward-closed: if $z + \1_v \in \cS$ then $z \in \cS$,
+while $z \notin \cS$ implies $p_u(z) = 0$ for all $u \in [0, 1]$. For every
+$z \in \cS$ and $u \in (0, 1)$,
+\[
+  p_u(z) = \sum_{h \ge z} q_h \prod_{v \in \cA} \binom{h_v}{z_v} u^{z_v}(1 - u)^{h_v - z_v} > 0.
+\]
+Using the exact binomial identity $(h_v - z_v)\binom{h_v}{z_v} = (z_v + 1)\binom{h_v}{z_v + 1}$
+(valid for all $h_v, z_v \ge 0$), differentiating term-by-term on $u \in (0, 1)$
+(justified by super-exponential Poisson tails of $\|h\|_1$ on finite $\cA$) yields
+\[
+  \frac{d}{du} p_u(z)
+  = \frac{1}{u}\sum_{v \in \cA} \Big(z_v p_u(z) - (z_v + 1) p_u(z + \1_v)\Big).
+\]
+To justify differentiating $\TC(Z_u) = \sum_{z \in \cS} p_u(z)\log(p_u(z)/Q_u(z))$
+term-by-term on any compact interval $[\eps, 1 - \eps] \subset (0, 1)$ (even at
+$\bdelta = \mathbf{0}$), observe that each $z \in \cS$ can be dominated coordinate-wise
+by a multiset of at most $\|z\|_1$ words from $\supp(W)$ (picking one word
+$w_v \ni v$ with $p(w_v) \ge p_{\min} := \min_{w \in \supp(W)} p(w) > 0$ for
+each unit of $z_v$), producing $h_0 \ge z$ with $\|h_0\|_1 \le K\|z\|_1$ and
+$q_{h_0} \ge e^{-s(1 + \sum_v \delta_v\pi_v)} (s p_{\min})^{\|z\|_1} / \|z\|_1!$.
+Hence on $u \in [\eps, 1 - \eps]$,
+$|\log(p_u(z)/Q_u(z))| \le C_\eps(\|z\|_1 \log(\|z\|_1 + 2) + 1)$, while
+$|p_u'(z)| \le \eps^{-1}(\|z\|_1 p_u(z) + \sum_v (z_v + 1) p_u(z + \1_v))$ and
+$\Pr(\|Z_u\|_1 \ge m) \le \Pr(\|\widetilde{H}_1^{(s)}\|_1 \ge m)$ decays
+super-exponentially in $m$, providing a uniform summable dominating series on
+$[\eps, 1 - \eps]$.
+
+Since $\sum_{z \in \cS} p_u'(z) = 0$ and
+$\frac{d}{du}\log Q_u(z) = \sum_v (z_v / u - \lambda_v)$ has zero expectation
+under $p_u$, summing by parts ($z \mapsto z + \1_v$ in the $z_v p_u(z)$ term)
+gives
+\[
+  \frac{d}{du}\TC(Z_u)
+  = \frac{1}{u}\sum_{v \in \cA}\sum_{z \in \cS} (z_v + 1) p_u(z + \1_v)
+    \log\!\left(\frac{p_u(z + \1_v)}{p_u(z)}\frac{Q_u(z)}{Q_u(z + \1_v)}\right).
+\]
+Now $Q_u(z)/Q_u(z + \1_v) = (z_v + 1)/(u\lambda_v)$. Moreover, $Z_u$ is itself a
+compound-Poisson process in which every arrival containing $v$ has total rate
+$u\lambda_v$: it is $\1_v + \1_{(W_v \setminus \{v\})^{(u)}}$ with probability
+$1/(1 + \delta_v)$ and the singleton $\1_v$ with probability
+$\delta_v/(1 + \delta_v)$. By the exact Campbell--Mecke formula
+\cite{lastpenrose2017} for Poisson point processes,
+\[
+  \frac{(z_v + 1) p_u(z + \1_v)}{u\lambda_v} = M_{v, u}(z)
+  \qquad (\forall z \in \cS,\; \forall u \in (0, 1)),
+\]
+where the proof holds verbatim at $\bdelta = \mathbf{0}$ (with $M_{v, u} = \nu_{v, u}$).
+Substituting yields $\frac{d}{du}\TC(Z_u) = \sum_{v \in \cA} \lambda_v D_{\KL}(M_{v, u} \| \mu_u) = s\, g_{\bdelta}(u)$,
+proving~\eqref{eq:kolm-ode}.
+
+For endpoint continuity, $0 \le \TC(Z_u) = H(Q_u) - H(Z_u) \le H(Q_u) \to 0$ as
+$u \downarrow 0$. As $u \uparrow 1$, $u \mapsto \TC(Z_u)$ is non-decreasing by
+thinning data processing (shown in Part~2 below), so
+$\lim_{u \uparrow 1}\TC(Z_u) \le \TC(Z_1)$, while pointwise convergence
+$\mu_u \to \mu_1$ and $Q_u \to Q_1$ together with lower semicontinuity of
+$D_{\KL}$ gives $\TC(Z_1) \le \liminf_{u \uparrow 1}\TC(Z_u)$. Integrating
+\eqref{eq:kolm-ode} over $[\eps, 1 - \eps]$ and letting $\eps \downarrow 0$ by
+monotone convergence ($g_{\bdelta}(u) \ge 0$) establishes~\eqref{eq:perc-wu-exact}.
+
+\emph{Part 2 (Monotonicity and Wu's Poisson MLSI).}
+For $0 < u_1 < u_2 \le 1$, applying independent vertex-wise
+$(u_1/u_2)$-binomial thinning $T_{u_1/u_2}$ maps $\mu_{u_2} \mapsto \mu_{u_1}$,
+$\nu_{v, u_2} \mapsto \nu_{v, u_1}$, $M_{v, u_2} \mapsto M_{v, u_1}$, and
+$Q_{u_2} \mapsto Q_{u_1}$ identically. By Csisz\'ar's data-processing
+inequality \cite{csiszar1967} for $D_{\KL}$ and $I_{f_{\delta_v}}$, both
+$u \mapsto D_{\KL}(M_{v, u} \| \mu_u)$ and $u \mapsto I_{f_{\delta_v}}(\nu_{v, u} \| \mu_u)$
+are monotone non-decreasing on $(0, 1]$. Hence
+$\int_0^1 g_{\bdelta}(u)\, du \le g_{\bdelta}(1)$. Because the bijection
+$h \mapsto h + \1_v$ maps $(M_{v, 1}, \mu_1)$ to $(M_v^{(s)}, Q_v^{(s)})$,
+$g_{\bdelta}(1) = \sum_{v \in \cA} (1 + \delta_v)\pi_v D_{\KL}(M_v^{(s)} \| Q_v^{(s)})$,
+recovering Wu's Poisson MLSI \cite{wu2000} in two lines.
+
+\emph{Part 3 (Exact finite-$(D_i)$ pool-blowup invariance).}
+Consider a single-multiplicity pool blowup $(\cP, \cE_0)$ with finite pool sizes
+$(D_i)_{i \in \cP}$ and constant $\delta_v \equiv \delta_i$ on $P_i$. Fix
+$u \in (0, 1]$ and $v = (i_0, d_0) \in P_{i_0}$, and write
+$S_u = (S_{u, j})_{j \in \cP}$ with $S_{u, j} := \sum_{w \in P_j} Z_{u, w}$.
+Because every word hits each pool $j$ at most once and picks uniformly inside
+$P_j$ (and monomers in $P_j$ land uniformly inside $P_j$), conditional on
+$S_u = S$, the $S_j$ vertex hits inside $P_j$ follow independent
+$\Mult(S_j; 1/D_j, \dots, 1/D_j)$ distributions across $j \in \cP$. Thus
+\[
+  \mu_u(h) = \Pr(S_u = S(h)) \prod_{j \in \cP}
+             \frac{S_j(h)!}{D_j^{S_j(h)}\prod_{w \in P_j} h_w!}.
+\]
+Under $\nu_{v, u}$, $(W_v \setminus \{v\})^{(u)}$ never hits $P_{i_0}$ and hits
+each other pool $P_j$ at most once at a uniform vertex, so conditioned on the
+pool vector $S_u + \1_{(E_{i_0} \setminus \{i_0\})^{(u)}} = S(h)$ it induces
+the exact same conditional multinomial placement law inside every pool $P_j$.
+The multinomial placement factors cancel identically in the ratio, leaving
+$\nu_{v, u}(h)/\mu_u(h) = \Pr(S_u + \1_{(E_{i_0} \setminus \{i_0\})^{(u)}} = S(h)) / \Pr(S_u = S(h))$,
+independent of $(D_i)_{i \in \cP}$.
+
+\emph{Part 4 (Exact two-sided $O(\E|W|)$ equivalence).}
+Applying~\eqref{eq:ifd-skl-exact} to $(P, Q) = (\nu_{v, 1}, \mu_1)$,
+multiplying by $\pi_v$, and summing over $v \in \cA$ ($\sum_v \pi_v = \E|W|$)
+proves $0 \le \WuEndpt(\bdelta) - \WuRHS(\bdelta) \le \E|W|$. Integrating
+\eqref{eq:ifd-skl-exact} with $(P, Q) = (\nu_{v, u}, \mu_u)$ over $u \in [0, 1]$,
+multiplying by $\pi_v$, summing over $v \in \cA$, and substituting~\eqref{eq:perc-wu-exact}
+yields~\eqref{eq:perc-equiv}.
+\end{proof}
+
+We record an exact finite-$D_0$ Riemann-sum connection between
+$\OrdWu(\pi, \bdelta; W^{(D_0)})$ and $\PercWu(\bdelta)$, showing that
+Theorem~\ref{thm:impossibility}'s distinction between arbitrary vertex orderings
+at $D_0 = 1$ and pool-respecting partitions at $D_0 \ge 1$ is completely sharp.
+
+\begin{proposition}[Exact Finite-$D_0$ Riemann-Sum Representation and $O(1/D_0)$ Collapse]\label{prop:riemann}
+Let $W$ be a finite single-multiplicity hypergraph on $\cA$, $s > 0$,
+$\bdelta \in (0, \infty)^{\cA}$, and let $W^{(D_0)}$ be its uniform $D_0$-fold
+blowup on $\cA \times [D_0]$ with $\delta_{(i, d)} = \delta_i$. For the
+time-sliced ordered partition $\cB_{\mathrm{slice}} := (B_1, \dots, B_{D_0})$
+with $B_d := \{(i, d) : i \in \cA\}$,
+\begin{equation}\label{eq:riemann-slice}
+  \begin{aligned}
+    \OrdWu\!\big(\cB_{\mathrm{slice}}, \bdelta; W^{(D_0)}\big)
+    - \sum_{i \in \cA} \pi_i\log(1 + \delta_i)
+    &= \frac{1}{D_0}\sum_{d = 1}^{D_0} g_{\bdelta}\!\left(\frac{d}{D_0}\right) \\
+    &\in \left[\frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big),\;
+               \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big) + \frac{g_{\bdelta}(1)}{D_0}\right].
+  \end{aligned}
+\end{equation}
+More generally, for any pool ordering $\cB_{\mathrm{pool}} = (\{i_1\}, \dots, \{i_m\})$
+and any pool-consecutive vertex ordering $\pi$ refining $\cB_{\mathrm{pool}}$,
+writing $f_r(u) := s(1+\delta_{i_r})\pi_{i_r} D_{\KL}(M_{i_r, (1,\dots,1,u)} \| \mu_{(1,\dots,1,u)})$
+for the partial $(1, \dots, 1, u)$-percolated Wu term on $\{i_1, \dots, i_r\}$,
+\begin{equation}\label{eq:riemann-pool}
+  \begin{aligned}
+    &\OrdWu\!\big(\pi, \bdelta; W^{(D_0)}\big)
+      - \sum_{i \in \cA} \pi_i\log(1 + \delta_i) \\
+    &\qquad = \frac{1}{D_0}\sum_{d = 1}^{D_0} \frac{1}{s}\sum_{r = 1}^m f_r\!\left(\frac{d}{D_0}\right) \\
+    &\qquad \le \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big) \\
+    &\qquad\quad + \frac{1}{D_0}\!\left(\OrdWu(\cB_{\mathrm{pool}}, \bdelta; W)
+        - \sum_{i \in \cA} \pi_i\log(1 + \delta_i)\right).
+  \end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $\cB_{\mathrm{slice}}$, the prefix $B_{\le d} = \cA \times \{1, \dots, d\}$
+restricts $W^{(D_0)}$ identically to the $d$-fold uniform blowup of the
+$(d/D_0)$-vertex-percolated hypergraph. By Theorem~\ref{thm:debruijn}(3), every
+$v = (i, d) \in B_d$ (with $\pi_v = \pi_i / D_0$) satisfies
+$D_{\KL}(M_{v, B_{\le d}} \| Q_{v, B_{\le d}}) = D_{\KL}(M_{i, d/D_0} \| \mu_{d/D_0})$
+identically. Summing over $i \in \cA$ and $d = 1, \dots, D_0$ yields the exact
+right-endpoint Riemann sum $\frac{1}{D_0}\sum_{d=1}^{D_0} g_{\bdelta}(d/D_0)$.
+Since $g_{\bdelta} \ge 0$ is non-decreasing on $[0, 1]$,
+$\int_0^1 g_{\bdelta}(u)\, du \le \frac{1}{D_0}\sum_{d=1}^{D_0} g_{\bdelta}(d/D_0) \le \int_0^1 g_{\bdelta}(u)\, du + (g_{\bdelta}(1) - g_{\bdelta}(0))/D_0$,
+proving~\eqref{eq:riemann-slice} via~\eqref{eq:perc-wu-exact}. For~\eqref{eq:riemann-pool},
+applying the 1D conditional Poisson De~Bruijn ODE~\eqref{eq:kolm-ode} to the
+$u$-thinned coordinate $Z_{i_r, u}$ conditioned on $S_{< r}$ shows that
+$F_r(u) := \E_{S_{< r}}[D_{\KL}(\mathcal{L}(Z_{i_r, u} \mid S_{< r}) \| \Pois(u\lambda_{i_r}))]$
+satisfies $F_r'(u) = f_r(u)$ with $u \mapsto f_r(u)$ non-decreasing; summing
+over $r = 1, \dots, m$ and applying the identical right-endpoint Riemann-sum
+bound proves~\eqref{eq:riemann-pool}.
+\end{proof}
+
+% ============================================================================
+\section{Structured Hypergraph Entropy Saturation (\texorpdfstring{Theorem~\ref{thm:saturation}}{Theorem 2})}\label{sec:thm2}
+% ============================================================================
+
+\subsection{Wu Poisson MLSI Chain, Linear Hypergraphs, and \texorpdfstring{Sub-$K m$}{Sub-Km} Saturation}\label{subsec:linear-subkm}
+
+\begin{proposition}[Reciprocal Monomer-Link Identity and Universal Pure-Poisson Overlap Master Bound]\label{prop:wu-chain}
+For every finite hypergraph $W$, every $s > 0$, and every
+$\bdelta \in (0, \infty)^{\cA}$:
+\begin{enumerate}
+  \item \textup{(Exact reciprocal monomer-link identity.)}
+    For every $v \in \cA$ and $h \in \Z_{\ge 0}^{\cA}$ with $h_v \ge 1$,
+    \begin{equation}\label{eq:recip-link}
+      \frac{h_v}{q_v^{(\bdelta)}(h)} - 1
+      = \frac{1}{\delta_v}\sum_{w' \ni v} \frac{p(w')}{\pi_v}
+        \frac{\mu^{(s)}(h - \1_{w'})}{\mu^{(s)}(h - \1_v)}
+      = \frac{1}{\delta_v}\frac{\nu_v^{(s)}(h - \1_v)}{\mu^{(s)}(h - \1_v)}.
+    \end{equation}
+  \item \textup{(Zero-collision master chain.)}
+    \begin{equation}\label{eq:wu-master-chain}
+      \begin{aligned}
+        P_s - \frac{H(H_1^{(s)})}{s}
+        &\le \sum_{v \in \cA} \pi_v\log(1 + \delta_v)
+             + \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big) \\
+        &\le \WuRHS(\bdelta) \le \WuEndpt(\bdelta) \le \PoisfDiv(\bdelta) \\
+        &\le \E_W\!\left[\sum_{v \in W} \log\!\left(\delta_v
+             + \sum_{w' \ni v} \frac{p(w')}{\pi_v}
+               \prod_{u \in (w' \cap W) \setminus \{v\}}\!\left(1 + \frac{1}{\delta_u s\pi_u}\right)\right)\right] \\
+        &= \E_W\!\left[\sum_{v \in W} \log\!\left(\delta_v
+             + \sum_{J \subset W \setminus \{v\}} \frac{r_{J \cup \{v\}}^{(s)}}{\prod_{u \in J} \delta_u}\right)\right].
+      \end{aligned}
+    \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+1. By Campbell--Mecke on the independent Poisson variables
+$\Xi_{\delta_v, v}^{(s)} \sim \Pois(\delta_v\mu_v)$ and
+$N_{w'} \sim \Pois(s p(w'))$ ($w' \ni v$),
+\[
+  h_v \mu^{(s)}(h)
+  = \delta_v\mu_v \mu^{(s)}(h - \1_v) + \sum_{w' \ni v} s p(w') \mu^{(s)}(h - \1_{w'}),
+\]
+with $\mu^{(s)}(h') := 0$ if any coordinate is negative. Since
+$q_v^{(\bdelta)}(h) = \delta_v\mu_v \mu^{(s)}(h - \1_v)/\mu^{(s)}(h)$, dividing
+both sides by $\delta_v\mu_v \mu^{(s)}(h - \1_v)$ proves~\eqref{eq:recip-link}.
+
+2. Expanding $\TC(\widetilde{H}_1^{(s)}(\bdelta)) = H(\widetilde{Q}_{\mathrm{sing}}^{(s)}(\bdelta)) - H(\widetilde{H}_1^{(s)}(\bdelta))$
+against $H(\Xi_{\bdelta}^{(s)})$ yields the exact identity
+\begin{align*}
+  s P_s - H(H_1^{(s)})
+  &= \TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big)
+     + \big(H(\widetilde{H}_1^{(s)}) - H(H_1^{(s)}) - H(\Xi_{\bdelta}^{(s)})\big) \\
+  &\quad + \sum_{v \in \cA} \mu_v\Big(\log(1 + \delta_v) + \delta_v\log\!\big(1 + \tfrac{1}{\delta_v}\big) - 1\Big)
+         + \sum_{v \in \cA} \E\!\big[\log(\Xi_{\delta_v, v}^{(s)}!) - \log(\widetilde{H}_{1, v}^{(s)}!)\big].
+\end{align*}
+Here $H(\widetilde{H}_1^{(s)}) \le H(H_1^{(s)}) + H(\Xi_{\bdelta}^{(s)})$,
+$\delta_v\log(1 + 1/\delta_v) - 1 < 0$, and $\Xi_{\delta_v, v}^{(s)} \le \widetilde{H}_{1, v}^{(s)}$
+pointwise; dividing by $s$ gives the first inequality of~\eqref{eq:wu-master-chain}.
+The second inequality ($\le \WuRHS(\bdelta)$) is Theorem~\ref{thm:debruijn}(2),
+and the third ($\le \WuEndpt(\bdelta)$) is Theorem~\ref{thm:debruijn}(4).
+For the fourth ($\le \PoisfDiv(\bdelta)$), adding the independent compound-Poisson
+vector $H_1^{(s)}$ is a common Markov kernel mapping
+$(\Xi_{\bdelta}^{(s)} + \1_{W_v \setminus \{v\}}, \Xi_{\bdelta}^{(s)})$ to
+$(\nu_v^{(s)}, \mu^{(s)})$, so Csisz\'ar's DPI for convex $f_{\delta_v}$
+applies coordinate-wise. For the fifth inequality, write
+$P_{\mathrm{mon}} := \mathcal{L}(\Xi_{\bdelta}^{(s)})$; for every
+$\xi \in \Z_{\ge 0}^{\cA}$ and $w' \ni v$,
+$P_{\mathrm{mon}}(\xi - \1_{w' \setminus \{v\}})/P_{\mathrm{mon}}(\xi) = \prod_{u \in w' \setminus \{v\}} (\xi_u / (\delta_u s\pi_u))$.
+Evaluating at $\xi = \Xi_{\bdelta}^{(s)} + \1_{W_v \setminus \{v\}}$ and
+applying Jensen's inequality conditionally on $W_v$ using independence of
+$\Xi_{\delta_u, u}^{(s)} \sim \Pois(\delta_u s\pi_u)$ (giving expectation $1$
+for $u \notin W_v$ and $1 + 1/(\delta_u s\pi_u)$ for $u \in W_v \setminus \{v\}$)
+yields the fifth line. Expanding the product over subsets
+$J \subset (w' \cap W) \setminus \{v\}$ gives the exact final equality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:saturation}(a) and~(e)]
+\emph{Part (a).} For a linear hypergraph $W$, every $w' \neq w$ containing $v$
+satisfies $(w' \cap w) \setminus \{v\} = \emptyset$, so the $w' \neq w$ terms
+in~\eqref{eq:wu-master-chain} sum to $1 - p(w)/\pi_v \le 1$. The unique self-term
+$w' = w$ equals (at uniform $\delta := 1/\eta$)
+\[
+  \frac{p(w)}{\pi_v}\prod_{u \in w \setminus \{v\}}\!\left(1 + \frac{1}{\delta s\pi_u}\right)
+  = r_w^{\mathrm{exact},(s)} \prod_{u \in w \setminus \{v\}}\!\left(s\pi_u + \frac{1}{\delta}\right)
+  \le e \prod_{u \in w \setminus \{v\}} \big((1 - \eta) + \eta\big) = e,
+\]
+since $r_w^{\mathrm{exact},(s)} = (m/s)^{|w| - 1} r_w^{\mathrm{exact},(m)} \le e$
+for $s \ge m$. Substituting into~\eqref{eq:wu-master-chain} gives
+$P_s - H(H_1^{(s)})/s \le \log(1/\eta + 1 + e)\,\E|W|$. At $\eta = 1/2$,
+$\log(3 + e) \approx 1.743668 < 1.7437$.
+
+\emph{Part (e).} Under Spread Condition~\textup{(S)}, $r_{\{v\}}^{(s)} = 1$ and
+$r_{J \cup \{v\}}^{(s)} \le e r^{-|J|}$ for $|J| \ge 1$. At uniform $\delta > 0$,
+the inner sum in the last line of~\eqref{eq:wu-master-chain} is bounded by
+$1 + e\sum_{j=1}^{|W|-1} \binom{|W|-1}{j}(\delta r)^{-j} \le e(1 + 1/(\delta r))^{|W| - 1}$.
+Using $\delta + e(1 + 1/(\delta r))^{|W| - 1} \le (\delta + e)(1 + 1/(\delta r))^{|W| - 1}$
+and taking $\log$ yields
+$P_s - H(H_1^{(s)})/s \le \E|W|\log(\delta + e) + \E[|W|(|W| - 1)]\log(1 + 1/(\delta r))$.
+Setting $r = K, \delta = 1$ gives $(\log(1 + e) + 1)\,\E|W| < 2.3133\,\E|W|$;
+setting $r = K/\psi(K)$ and $\delta = \psi(K)$ gives
+$(|W| - 1)\log(1 + 1/K) \le 1$, hence $(\log(\psi(K) + e) + 1)\,\E|W| = o(\E|W|\log K)$.
+\end{proof}
+
+\begin{remark}[Sharpness of Pure-Poisson DPI and Fixed-$\delta$ Wu MLSI]\label{rem:sharp-pure-pois}
+We record a useful Poisson log-moment lemma: for $B \sim \Pois(\lambda)$ ($\lambda > 0$),
+\begin{equation}\label{eq:mu-plus}
+  \mu_+(\lambda)
+  := \E\!\left[\log\frac{B + 1}{\lambda}\right]
+  = \frac{1}{\lambda}\E\!\left[B\log\frac{B}{\lambda} - B + \lambda\right]
+  \ge \max\!\left(\log\frac{1}{\lambda},\;\; \frac{1}{2(2\lambda + 1)}\right).
+\end{equation}
+Indeed, Poisson size-biasing gives the equality, $B + 1 \ge 1$ gives
+$\log(1/\lambda)$, and $h(u) := u\log u - u + 1 - \frac{(u-1)^2}{2(u+1)}$
+satisfies $h(1) = h'(1) = 0$ and
+$h''(u) = \frac{(u+1)^3 - 4u}{u(u+1)^3} = \frac{u^3 + 2u^2 + (u-1)^2 + u}{u(u+1)^3} > 0$
+for all $u > 0$, whence Cauchy--Schwarz on $u = B/\lambda$ gives
+$\mu_+(\lambda) \ge \frac{1}{2\lambda}(\E[(B-\lambda)^2])^2 / \E[(B-\lambda)^2(B+\lambda)] = \frac{\lambda^2}{2\lambda(2\lambda^2 + \lambda)} = \frac{1}{2(2\lambda+1)}$.
+On $m$ disjoint symmetric $K$-partite boxes ($D \to \infty$, $s = r m$, $r = K^\rho$),
+\eqref{eq:mu-plus} immediately shows:
+(i)~$\PoisfDiv(\delta) \ge \max(K\log(1+\delta), \frac{K(K-1)}{2(2\delta K^\rho + 1)})$,
+so $\inf_{\delta > 0} \PoisfDiv(\delta) \ge (1 - \rho) K\log K - K\log\log K - O(K)$
+for all $\rho \in [0, 1)$ (showing Theorem~\ref{thm:saturation}(e)'s sub-$K m$
+threshold is sharp for Pure-Poisson DPI); and
+(ii)~at $r = 1$, conditioning on $\{S_1 = 1\}$ (equivalently $\{A = 0, B_1 = 0\}$
+under $Q_v$ and $\{A + 1 = 1, B_1 = 0\}$ under $P_v$, probability $e^{-1-\delta}$
+under $Q_v$) gives $\WuRHS(\delta) \ge \frac{e^{-1-\delta}}{2(2\delta+1)} K^2 - O_\delta(K)$
+for every \emph{fixed} $\delta > 0$, showing why growing doping $\delta = \Theta(\log K)$
+or vertex percolation ($u \in [0, 1]$) is strictly required.
+\end{remark}
+
+\subsection{Zero-Doping Heavy-Pool Saturation and Event-Split Cap}\label{subsec:heavy-pool}
+
+\begin{lemma}[Doped Heavy-Pool Integral and Event-Split Cap]\label{lem:heavy-eventsplit}
+For every finite hypergraph $W$ (or single-multiplicity pool blowup $(\cP, \cE_0)$
+with pool marginals $\mu_i$), every $s > 0$, and every pool-constant doping
+$\bdelta \in (0, \infty)^{\cA}$:
+\begin{enumerate}
+  \item For every $i \in \cP$ and $v \in P_i$,
+    \begin{equation}\label{eq:heavy-doped}
+      \int_0^1 I_{f_{\delta_i}}\!\big(\nu_{v, u} \,\|\, \mu_u\big)\, du
+      \le \log\!\left(1 + \frac{1}{\delta_i} + \frac{1}{\delta_i \mu_i}\right)
+          + \frac{\log\big(1 + (1 + \delta_i)\mu_i\big)}{(1 + \delta_i)\mu_i}.
+    \end{equation}
+  \item For any $v \in \cA$, $u \in (0, 1)$, and measurable event $E$ in
+    $(W_v, B_u)$ (where $B_u \in \{0, 1\}^{\cA \setminus \{v\}}$ is the
+    independent $u$-retention mask of $W_v \setminus \{v\}$) with
+    $p_u := \Pr(E) > 0$, writing
+    $\nu_{v, u}^E := \mathcal{L}(Z_u + \1_{(W_v \setminus \{v\})^{(u)}} \mid E)$,
+    \begin{equation}\label{eq:event-split-cap}
+      I_{f_{\delta_v}}\!\big(\nu_{v, u}^E \,\|\, \mu_u\big)
+      \le \log\!\left(1 + \frac{1}{\delta_v} + \frac{1}{\delta_v (1 - u)\mu_v p_u}\right).
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:saturation}(b) and Lemma~\ref{lem:heavy-eventsplit}]
+Fix $v \in \cA$ and $u \in (0, 1)$. Under $u$-vertex-percolation of $H_1^{(s)}$,
+decompose $H_1^{(s)}$ into two independent Poisson point processes:
+\begin{itemize}
+  \item $H^{(v, \mathrm{out})}$: the thinned process of words $w \in H_1^{(s)}$
+    containing $v$ whose vertex $v$ was \emph{erased} (probability $1 - u$) by
+    the $u$-percolation. Its total rate is $(1 - u)\mu_v$, and each arrival
+    contributes an independent copy of $\1_{(W_v \setminus \{v\})^{(u)}}$ to $Z_u$;
+  \item $Z_u^{\mathrm{rest}}$: all remaining arrivals of $Z_u$, independent of
+    $H^{(v, \mathrm{out})}$.
+\end{itemize}
+Let $N_{v, u} := |H^{(v, \mathrm{out})}| \sim \Pois((1 - u)\mu_v)$. Then
+$\mu_u$ adds $N_{v, u}$ independent copies of $\1_{(W_v \setminus \{v\})^{(u)}}$
+to $Z_u^{\mathrm{rest}}$, while $\nu_{v, u}$ adds $N_{v, u} + 1$ copies.
+By data processing (retaining only $N_{v, u}$) and Jensen's inequality,
+\begin{align*}
+  D_{\KL}(\nu_{v, u} \| \mu_u)
+  &\le D_{\KL}\!\big(\Pois((1 - u)\mu_v) + 1 \,\|\, \Pois((1 - u)\mu_v)\big) \\
+  &= \E\!\left[\log\frac{N_{v, u} + 1}{(1 - u)\mu_v}\right]
+   \le \log\!\left(1 + \frac{1}{(1 - u)\mu_v}\right).
+\end{align*}
+By the elementary exact integral (valid for all $a > 0, c > 0$, verified by
+differentiating $t\log(a + c/t) + \frac{c}{a}\log(a t + c)$)
+\begin{equation}\label{eq:log-integral}
+  \int_0^1 \log\!\left(a + \frac{c}{t}\right) dt
+  = \log(a + c) + \frac{c}{a}\log\!\left(1 + \frac{a}{c}\right),
+\end{equation}
+at $a = 1, c = 1/\mu_v$ we obtain
+$\int_0^1 D_{\KL}(\nu_{v, u} \| \mu_u)\, du \le \log(1 + 1/\mu_v) + \mu_v^{-1}\log(1 + \mu_v)$.
+Applying Theorem~\ref{thm:debruijn}(1) at $\bdelta = \mathbf{0}$, Theorem~\ref{thm:debruijn}(3)
+(lifting $\mu_v \to \mu_i$ on any single-multiplicity pool blowup), and~\eqref{eq:gap-tc-exact}
+yields Theorem~\ref{thm:saturation}(b). Since $x \mapsto \log(1 + 1/x) + \log(1 + x)/x$
+is strictly decreasing on $(0, \infty)$ (derivative
+$-\frac{\log(1 + x)}{x^2} < 0$), $\min_i \mu_i \ge 1$ gives
+$\le (2\log 2 - 1)\,\E|W| < 0.3863\,\E|W|$.
+
+For Lemma~\ref{lem:heavy-eventsplit}(1), the same 1D DPI for $I_{f_{\delta_i}}$
+gives $I_{f_{\delta_i}}(\nu_{v, u} \| \mu_u) \le \E[\log(1 + \frac{N_{i, u} + 1}{\delta_i (1 - u)\mu_i})] \le \log(1 + \frac{1}{\delta_i} + \frac{1}{\delta_i (1 - u)\mu_i})$;
+integrating via~\eqref{eq:log-integral} with $a = 1 + 1/\delta_i$ and
+$c = 1/(\delta_i\mu_i)$ proves~\eqref{eq:heavy-doped}. For~(2), further thinning
+$H^{(v, \mathrm{out})}$ onto arrivals satisfying $E$ gives an independent PPP
+$H^{(v, \mathrm{out}, E)}$ of rate $(1 - u)\mu_v p_u$, and the identical 1D DPI
+and Jensen step prove~\eqref{eq:event-split-cap}.
+\end{proof}
+
+\subsection{Steiner \texorpdfstring{$t$}{t}-Designs and Binomial-Mask \texorpdfstring{$K$}{K}-Boxes}\label{subsec:steiner-bm}
+
+We first prove the five-line zero-$\delta$ $M_u$-multiset conditional-spread
+bound, and then the four-line Poisson-shift KL decoupling and universal
+$I_{f_\delta}$ chain rule.
+
+\begin{lemma}[Five-Line Zero-$\delta$ $M_u$-Multiset Conditional-Spread Bound]\label{lem:mu-multiset}
+Let $W$ be a $K$-uniform hypergraph at scale $m > 0$ ($s = r m$, $r > 0$), and
+define its conditional-spread ratio
+\[
+  \Gamma(W; m)
+  := \max_{\substack{w \in \supp(W),\; v \in w \\ \emptyset \neq A \subset w \setminus \{v\}}}
+     \frac{r_{A \cup \{v\}}^{(m)}}{r_A^{(m)}}
+  = \max_{\substack{w \in \supp(W),\; v \in w \\ \emptyset \neq A \subset w \setminus \{v\}}}
+     \frac{\Pr(v \in W \mid A \subset W)}{m\pi_v}.
+\]
+Then at zero doping $\bdelta = \mathbf{0}$,
+\begin{equation}\label{eq:mu-multiset-bound}
+  \begin{aligned}
+    P_s - \frac{H(H_1^{(s)})}{s}
+    &\le \frac{1}{s}\TC\!\big(H_1^{(s)}\big) - K \\
+    &\le K\!\left(\log\!\left(1 + \frac{\Gamma(W; m)}{r}\right)
+         + \frac{\Gamma(W; m)}{r}\log\!\left(1 + \frac{r}{\Gamma(W; m)}\right) - 1\right).
+  \end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At $\bdelta = \mathbf{0}$, let $M_u := (N_{A, u})_{\emptyset \neq A \subset \cA}$
+be the independent Poisson point process counting how many $u$-percolated words
+in $H_1^{(s)}$ have retained vertex set exactly $A$. Since $W$ is $K$-uniform,
+$N_{A, u} \sim \Pois(\Lambda_u(A))$ independently across nonempty $A \subset \cA$,
+with exact rate $\Lambda_u(A) = s p_A u^{|A|}(1 - u)^{K - |A|}$. Because
+$Z_u = \sum_{A \neq \emptyset} N_{A, u} \1_A$ is a deterministic function of
+$M_u$, and under $\nu_{v, u}$ the added set $A_0 := (W_v \setminus \{v\})^{(u)}$
+has PMF $\rho_{v, u}(A) = (p_{A \cup \{v\}} / \pi_v) u^{|A|}(1 - u)^{K - 1 - |A|}$
+for nonempty $A \subset \cA \setminus \{v\}$, DPI and the exact Poisson
+likelihood ratio for $M_u + \delta_{A_0}$ versus $M_u$ yield
+\begin{align*}
+  D_{\KL}(\nu_{v, u} \| \mu_u)
+  &\le D_{\KL}(M_u + \delta_{A_0} \| M_u) \\
+  &= \E_{A_0, M_u}\!\left[\log\!\left(\rho_{v, u}(\emptyset)
+      + \sum_{A \neq \emptyset} \frac{\rho_{v, u}(A)}{\Lambda_u(A)}\big(N_{A, u} + \1\{A = A_0\}\big)\right)\right] \\
+  &\le \E_{A_0}\!\left[\log\!\left(1 + \1\{A_0 \neq \emptyset\}\frac{\rho_{v, u}(A_0)}{\Lambda_u(A_0)}\right)\right]
+\end{align*}
+by Jensen's inequality (using $\E_{M_u}[\rho_{v,u}(\emptyset) + \sum_{A \neq \emptyset} \frac{\rho_{v,u}(A)}{\Lambda_u(A)} N_{A, u}] = 1$).
+For every nonempty $A_0 \subset w \setminus \{v\}$, all $u^{|A_0|}$ factors
+cancel identically:
+\[
+  \frac{\rho_{v, u}(A_0)}{\Lambda_u(A_0)}
+  = \frac{(p_{A_0 \cup \{v\}} / \pi_v)\, u^{|A_0|}(1 - u)^{K - 1 - |A_0|}}{s p_{A_0}\, u^{|A_0|}(1 - u)^{K - |A_0|}}
+  = \frac{1}{(1 - u) r}\frac{r_{A_0 \cup \{v\}}^{(m)}}{r_{A_0}^{(m)}}
+  \le \frac{\Gamma(W; m)}{(1 - u) r}.
+\]
+Integrating $\log(1 + \Gamma / ((1 - u) r))$ over $u \in (0, 1)$
+via~\eqref{eq:log-integral}, summing over $v \in \cA$ ($\sum_v \pi_v = K$),
+and applying Theorem~\ref{thm:debruijn}(1) and~\eqref{eq:gap-tc-exact}
+proves~\eqref{eq:mu-multiset-bound}.
+\end{proof}
+
+\begin{lemma}[Four-Line Poisson-Shift KL Decoupling and Universal $I_{f_\delta}$ Chain Rule]\label{lem:decouple-chain}
+Let $B \sim \bigotimes_{r=1}^t \Pois(\lambda_r)$ with $\lambda_r > 0$.
+\begin{enumerate}
+  \item \textup{(Poisson inverse-log bound.)}
+    For 1D $B_1 \sim \Pois(\lambda)$ ($\lambda > 0$),
+    $\E[\1\{B_1 \ge 1\}\log(\lambda/B_1)] \le 3/\lambda$.
+  \item \textup{(Deterministic shift KL bound.)}
+    For every $u \in \Z_{\ge 0}^t$,
+    $D_{\KL}(u + B \| B) \le \sum_{r=1}^t u_r\log(1 + u_r/\lambda_r) \le \sum_{r=1}^t u_r^2/\lambda_r$.
+  \item \textup{(Four-line Poisson-shift KL decoupling.)}
+    For any random vectors $U_P, U_Q \in \Z_{\ge 0}^t$ independent of $B$ with
+    $\Pr(U_Q = 0) > 0$,
+    \begin{equation}\label{eq:pois-decouple}
+      D_{\KL}(U_P + B \| U_Q + B)
+      \le D_{\KL}(U_P + B \| B) + D_{\KL}(B \| U_Q + B).
+    \end{equation}
+  \item \textup{(Universal $I_{f_\delta}$ chain rule.)}
+    For any discrete joint laws $P(x, y) = P_X(x) P_{Y|X}(y|x)$ and
+    $Q(x, y) = Q_X(x) Q_{Y|X}(y|x)$ with $P \ll Q$ and any $\delta > 0$, putting
+    $\Delta_{\mathrm{cond}} := \E_{x \sim P_X}[D_{\KL}(P_{Y|X}(\cdot|x) \| Q_{Y|X}(\cdot|x))]$,
+    \begin{equation}\label{eq:ifd-chain}
+      I_{f_\delta}(P \| Q)
+      \le I_{f_\delta}(P_X \| Q_X) + \Delta_{\mathrm{cond}} + \sqrt{\frac{1}{2}\Delta_{\mathrm{cond}}}.
+    \end{equation}
+  \item \textup{(General reverse Poisson-shift KL bound.)}
+    If $\lambda_r \equiv \lambda \ge 4$ and $p_0 := \Pr(U_Q = 0) > 0$, then
+    \begin{equation}\label{eq:rev-pois-kl}
+      D_{\KL}(B \| U_Q + B)
+      \le \frac{16\,\E[\|U_Q\|_1]}{\lambda}\!\left(1 + \log\frac{1}{p_0}\right)
+          + \frac{10\,\E[\|U_Q\|_2^2]}{\lambda}
+          + t e^{-\lambda/7}\log\frac{1}{p_0}.
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+1. For every $k \ge 1$, $\frac{1}{k} - \frac{1}{k+1} = \frac{1}{k(k+1)} \le \frac{3}{(k+1)(k+2)}$
+(since $k + 2 \le 3 k$). Using $\log(\lambda/B_1) \le \lambda/B_1 - 1$ on $B_1 \ge 1$,
+$\E[\1\{B_1 \ge 1\}/(B_1 + 1)] \le (1 - e^{-\lambda})/\lambda$, and
+$\E[1/((B_1+1)(B_1+2))] \le 1/\lambda^2$ cancels $1 - e^{-\lambda}$ and yields
+$\le 3/\lambda$.
+
+2. Coordinate-wise Poisson shifting and Jensen give
+$D_{\KL}(u_r + B_r \| B_r) = \E[\log((B_r + u_r)_{u_r}/\lambda_r^{u_r})] \le \log\sum_{j=0}^{u_r} \binom{u_r}{j}(u_r)_j/\lambda_r^j \le u_r\log(1 + u_r/\lambda_r) \le u_r^2/\lambda_r$.
+
+3. For every $y \in \Z_{\ge 0}^t$,
+$\Pr(U_Q + B = y)/\Pr(B = y) = \E_{U_Q}[\prod_{r=1}^t (y_r)_{U_{Q, r}}/\lambda_r^{U_{Q, r}}]$.
+Evaluating $\log\frac{\Pr(U_P + B = y)}{\Pr(U_Q + B = y)} = \log\frac{\Pr(U_P + B = y)}{\Pr(B = y)} - \log\E_{U_Q}[\prod_r (y_r)_{U_{Q, r}}/\lambda_r^{U_{Q, r}}]$
+at $y = U_P + B$ and applying $(U_{P, r} + B_r)_{U_{Q, r}} \ge (B_r)_{U_{Q, r}}$
+pointwise ($U_{P, r} \ge 0$), taking $\E_{U_P, B}$ proves~\eqref{eq:pois-decouple}.
+
+4. For $a \ge 0, b > 0$, $1 + a b \le (1 + a)\max(1, b)$ gives
+$\log(1 + a b) \le \log(1 + a) + (\log b)_+$. Setting
+$a = \frac{1}{\delta}\frac{P_X(x)}{Q_X(x)}$ and $b = \frac{P_{Y|X}(y|x)}{Q_{Y|X}(y|x)}$
+yields $I_{f_\delta}(P \| Q) \le I_{f_\delta}(P_X \| Q_X) + \E_{x \sim P_X}[\E_{y \sim P_{Y|X}}[(\log\frac{P_{Y|X}}{Q_{Y|X}})_+]]$.
+For any discrete $\mu \ll \nu$,
+$\E_\mu[(\log\frac{\mu}{\nu})_+] = D_{\KL}(\mu \| \nu) + \sum_{\nu > \mu}\mu\log(\nu/\mu) \le D_{\KL}(\mu \| \nu) + \sum_{\nu > \mu}(\nu - \mu) = D_{\KL}(\mu \| \nu) + \TV(\mu, \nu) \le D_{\KL}(\mu \| \nu) + \sqrt{\frac{1}{2} D_{\KL}(\mu \| \nu)}$
+by Pinsker's inequality. Averaging over $x \sim P_X$ and applying Jensen on
+$\sqrt{\cdot}$ proves~\eqref{eq:ifd-chain}.
+
+5. Put $L := \lfloor \lambda/4 \rfloor \ge \lambda/8$ ($\lambda \ge 4$) and
+$q_{\mathrm{in}} := \Pr(\|U_Q\|_\infty \le L) \ge p_0$. If $q_{\mathrm{in}} < 1/2$,
+then $\E[\|U_Q\|_1] \ge \frac{1}{2} L \ge \lambda/16$, so the trivial bound
+$D_{\KL}(B \| U_Q + B) \le \log(1/p_0)$ gives~\eqref{eq:rev-pois-kl}.
+If $q_{\mathrm{in}} \ge 1/2$, put $\widetilde{U}_Q := (U_Q \mid \|U_Q\|_\infty \le L)$
+and $E_B := \{\min_r B_r \ge \lambda/2\}$ (Poisson Chernoff gives
+$\Pr(E_B^c) \le t e^{-\lambda(1 - \log 2)/2} \le t e^{-\lambda/7}$, contributing
+at most $t e^{-\lambda/7}\log(1/p_0)$ by retaining $U_Q = 0$). On $E_B$, every
+$b_r \ge \lambda/2 \ge 2\widetilde{U}_{Q, r}$, so $b_r - j \ge \lambda/4$ for
+$0 \le j < \widetilde{U}_{Q, r}$; Jensen on $-\log$ gives
+\[
+  \log\frac{\Pr(B = b)}{\Pr(U_Q + B = b)}
+  \le \log\frac{1}{q_{\mathrm{in}}}
+      + \E_{\widetilde{U}_Q}\!\left[\sum_{r=1}^t \sum_{j=0}^{\widetilde{U}_{Q,r}-1}
+        \left(\log\frac{\lambda}{b_r} + \log\frac{b_r}{b_r - j}\right)\right].
+\]
+Here $\log(b_r/(b_r - j)) \le 4 j/\lambda$ sums to $\le 2\widetilde{U}_{Q, r}^2/\lambda$;
+Part~1 (dropping $\{1 \le B_r < \lambda/2\}$ where $\log(\lambda/B_r) > 0$) gives
+$\E[\1_{E_B}\log(\lambda/B_r)] \le 3/\lambda$; and $q_{\mathrm{in}} \ge 1/2$ gives
+$\log(1/q_{\mathrm{in}}) \le 2(1 - q_{\mathrm{in}}) \le 2\E[\|U_Q\|_1]/L \le 16\E[\|U_Q\|_1]/\lambda$
+and $\E[\|\widetilde{U}_Q\|_2^2] \le 2\E[\|U_Q\|_2^2]$ (with $\|\widetilde{U}_Q\|_1 \le \|\widetilde{U}_Q\|_2^2$).
+Combining yields~\eqref{eq:rev-pois-kl}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:saturation}(c)]
+\emph{Steiner $t$-designs $S(t, K, P)$.}
+In $S(t, K, P)$, every $t$-subset of $[P]$ lies in a unique $K$-block
+(for existence at large $P$ see \cite{keevash2014,glock2023}; explicit families
+include inversive planes $S(3, q+1, q^2+1)$ and spherical geometries
+$S(3, q+1, q^d+1)$). Taking equal block probabilities $p(w) = \binom{K}{t}/\binom{P}{t}$
+gives $\pi_v = K/P$, $p_I / \pi_v = c_{b-1} := (K-1)_{b-1}/(P-1)_{b-1}$ for
+$|I| = b \in \{1, \dots, t\}$, and $p_I / \pi_v = c_{t-1}$ for $t \le b \le K$
+(when $I$ lies in a block). With $\mu := \max(c_1, c_{t-1}^{1/(K-1)})$ and
+$m := P\mu/K$, $r_b^{(m)} = c_{b-1}\mu^{-(b-1)} \le 1$ ($1 \le b \le t$, using
+$c_j \le c_1^j$) and $r_b^{(m)} = c_{t-1}\mu^{-(b-1)} \le 1$ ($t \le b \le K$,
+with equality at $b = 1$ and either $b = 2$ or $b = K$). Put
+$\eta := e^{-\sqrt{\log K}}$ and note $s \ge m \implies \mu_v = s\pi_v \ge \mu$.
+\begin{itemize}
+  \item If $\mu \ge \eta$: Theorem~\ref{thm:saturation}(b) gives
+    $\log(1 + 1/\mu_v) + \log(1 + \mu_v)/\mu_v - 1 \le \log(1 + 1/\eta) \le \sqrt{\log K} + \log 2$
+    (since $\log(1 + x)/x \le 1$ for all $x > 0$), yielding
+    $P_s - H(H_1^{(s)})/s \le (\sqrt{\log K} + \log 2) K$.
+  \item If $\mu < \eta$: Since $K \ge 15$ and $2 \le t \le K / (4\sqrt{\log K}) \le K/2$,
+    we have $c_{t-1} \ge ((K - t + 1)/(P - 1))^{t-1} \ge 2^{-(t-1)} c_1^{t-1}$,
+    so $c_{t-1}/c_1^{K-1} \ge 2^{-(t-1)}\eta^{-(K-t)} > 1$, forcing
+    $\mu = c_{t-1}^{1/(K-1)} > c_1$. Thus
+    $c_1 / \mu \le 2 c_{t-1}^{1/(t-1)}/\mu = 2\mu^{\frac{K-1}{t-1} - 1} \le 2\eta^{4\sqrt{\log K} - 1} = 2 e^{\sqrt{\log K}} K^{-4} \le K^{-2}$
+    (valid for all $K \ge 4$). Hence $r_{j+1}^{(s)} \le r_{j+1}^{(m)} \le K^{-2 j}$
+    for $1 \le j \le t - 1$ and $r_{j+1}^{(s)} \le \mu^{K - 1 - j}$ for
+    $t \le j \le K - 1$. Plugging into Proposition~\ref{prop:wu-chain} at
+    $\delta = 2$ gives
+    \begin{align*}
+      \sum_{j=0}^{K-1} \binom{K-1}{j}\frac{r_{j+1}^{(s)}}{2^j}
+      &\le \sum_{j=0}^{t-1} \binom{K-1}{j}\frac{1}{(2 K^2)^j}
+           + \sum_{j=t}^{K-1} \binom{K-1}{j} 2^{-j}\mu^{K-1-j} \\
+      &\le e^{1/(2 K)} + \left(\frac{1}{2} + \eta\right)^{K-1}
+       \le 2.5
+    \end{align*}
+    (explicitly $< 1.05 < 2.5$ for all $K \ge 15$), yielding
+    $P_s - H(H_1^{(s)})/s \le (\log 4.5) K < 1.51\, K$.
+\end{itemize}
+
+\emph{Binomial-Mask $K$-boxes.}
+Fix $K \ge 2$, $q_0 \in (0, 1]$, and integers $m, D \ge 1$. Form $m$ disjoint
+boxes $c \in [m]$ with pools $V_{c, 1}, \dots, V_{c, K}$ of size $D$, plus $K$
+global dummy pools $V_{\mathrm{dum}, 1}, \dots, V_{\mathrm{dum}, K}$ of size
+$m D$. A random word $W$ picks a uniform box $c \in [m]$ and, independently for
+each $j \in [K]$, picks a uniform vertex from $V_{c, j}$ with probability $q_0$
+and from $V_{\mathrm{dum}, j}$ with probability $1 - q_0$. Thus
+$m\pi_{c, j} = q_0 / D$ (pool total $m\pi_{\mathrm{box}} = q_0$) and
+$m\pi_{\mathrm{dum}, j} = (1 - q_0)/D$ (pool total $m\pi_{\mathrm{dum}} = m(1 - q_0)$).
+For any nonempty $A \subset w \setminus \{v\}$ (at pool level, invariant under
+$D \ge 1$ by Theorem~\ref{thm:debruijn}(3)):
+(i)~if $v$ is a dummy vertex, $\Pr(v \in W \mid A \subset W) = 1 - q_0$, so the
+ratio is $(1 - q_0)/(m(1 - q_0)) = 1/m \le 1$;
+(ii)~if $v$ is a box vertex in box $c$ and $A$ contains a box vertex (pinning $c$),
+$\Pr(v \in W \mid A \subset W) = q_0$, ratio $= q_0/q_0 = 1$;
+(iii)~if $v$ is a box vertex and $A$ has only dummy vertices,
+$\Pr(v \in W \mid A \subset W) = q_0/m$, ratio $= 1/m \le 1$.
+Hence $\Gamma(W; m) = 1$ identically for \emph{all} $m \ge 1$ and $q_0 \in (0, 1]$,
+so Lemma~\ref{lem:mu-multiset} yields $P_s - H(H_1^{(s)})/s \le (2\log 2 - 1) K < 0.3863\, K$
+for every $r \ge 1$.
+
+For the Wu MLSI bound on $q_0 \in (0, 1/2]$ at fixed $\delta > 0$ and
+$m \ge 4 / (\delta r(1 - q_0))$ (so $\lambda_{\mathrm{dum}} := \delta r m (1 - q_0) \ge 4$):
+every dummy vertex has $r_{J \cup \{v\}}^{(s)} \le \frac{1}{m} r^{-|J|}$ for
+$J \neq \emptyset$, so Proposition~\ref{prop:wu-chain} gives
+$\log\delta + I_{f_\delta}(\nu_v^{(s)} \| \mu^{(s)}) \le \log(1 + \delta) + O_{K, r, \delta}(1/m)$.
+For a box vertex $v \in V_{c, 1}$, drop all other boxes $H^{(-c)}$ by DPI,
+collapse pools via Theorem~\ref{thm:debruijn}(3), split into $X = (S_{c, 1}, \dots, S_{c, K}) = H_c + B_c$
+and $Y = (S_{\mathrm{dum}, 1}, \dots, S_{\mathrm{dum}, K}) = U + B_{\mathrm{dum}}$
+($U_k := A_c - H_{c, k}$), and apply~\eqref{eq:ifd-chain}.
+On $X$: conditioned on $A_c = a$, $H_{c, 1}, \dots, H_{c, K} \stackrel{\mathrm{iid}}{\sim} \Bin(a, q_0)$
+are independent of $B_{c, j} \sim \Pois(\delta r q_0)$, so binomial and Poisson
+Campbell--Mecke at $x_1 \ge 1$ give
+\[
+  \frac{\E[H_{c, 1} \mid S_{c, 1} = x_1, A_c = a]}{\E[B_{c, 1} \mid S_{c, 1} = x_1, A_c = a]}
+  = \frac{a q_0 \Pr(\Bin(a - 1, q_0) + B_{c, 1} = x_1 - 1)}{\delta r q_0 \Pr(\Bin(a, q_0) + B_{c, 1} = x_1 - 1)}
+  \le \frac{a}{\delta r (1 - q_0)},
+\]
+since $\Pr(\Bin(a, q_0) + B = k) \ge (1 - q_0)\Pr(\Bin(a - 1, q_0) + B = k)$.
+Hence $\E[B_{c, 1} \mid X = x, A_c = a] \ge x_1 / (1 + \frac{a}{\delta r(1 - q_0)})$;
+Jensen on $-\log$, $\log(1 + u) \le u$, and Cauchy--Schwarz yield
+\begin{align*}
+  I_{f_\delta}(X_P \| X_Q)
+  &\le \frac{\sqrt{\E[H_{c, 1}^2]\E[A_c^2]}}{\delta r (1 - q_0)\, r q_0}
+   = \frac{1}{\delta r (1 - q_0)}\sqrt{\frac{(1 + r q_0)(1 + r)}{q_0}} \\
+  &\le \frac{2}{\delta\sqrt{q_0}(1 - q_0)} \qquad (r \ge 1,\; q_0 \le 1/2).
+\end{align*}
+For $\Delta_{\mathrm{cond}}$, Lemma~\ref{lem:decouple-chain}(2), (3), and~(5) at
+$\lambda = \lambda_{\mathrm{dum}} = \Theta(m)$ bound $\Delta_{\mathrm{cond}}$
+by $\lambda_{\mathrm{dum}}^{-1}$ times finite $m$-independent polynomial moments
+of $X_P$ (using $p_0(x) \ge \Pr(A_c = 0 \mid H_c + B_c = x - e_1)$ and
+$\log(1/p_0(x)) \le r\prod_{k=1}^K(1 + x'_k/(\delta r))$), giving
+$\Delta_{\mathrm{cond}} = O_{K, r, \delta, q_0}(1/m) \to 0$. Summing dummy
+weight $(1 - q_0) K$ and box weight $q_0 K$ and letting $m \to \infty$ gives
+$\limsup_{m \to \infty} \WuEndpt(\delta) \le K\log(1 + \delta) + \frac{2\sqrt{q_0}}{\delta(1 - q_0)} K$.
+\end{proof}
+
+\subsection{Retained-\texorpdfstring{$H^{(i)}$}{H(i)} Heavy-Pool Lemma and \texorpdfstring{$[K, K - 1]$}{[K, K-1]} Parity-Check Codes}\label{subsec:parity-check}
+
+To prove Theorem~\ref{thm:saturation}(d) and Theorem~\ref{thm:phase} completely
+self-containedly, we first prove the single-multiplicity retained-$H^{(i)}$
+heavy-pool Wu MLSI lemma and the Fourier--Parseval $\chi^2$ toolkit.
+
+\begin{lemma}[Retained-$H^{(i)}$ Heavy-Pool Wu MLSI Lemma]\label{lem:retained-hi}
+Let $(\cP, \cE_0, \{\lambda_e\})$ be a single-multiplicity pool hypergraph
+($m_j(e) \in \{0, 1\}$, $1 \le |e| \le K$, $K \ge 3$) obeying Spread
+Condition~\textup{(S)} at scale $s = r m$ ($r \ge 1$), with finite pool
+blowup sizes $(D_j)_{j \in \cP}$ and pool-constant doping
+$\bdelta \in (0, \infty)^{\cP}$ satisfying $\delta_0 := \min_{j \in \cP} \delta_j \ge 8$.
+For any pool $i \in \cP$ with $\lambda_i := \delta_i \mu_i \ge 4$,
+\begin{align}
+  I_{f_{\delta_i}}\!\big(\nu_i^{(s)} \,\|\, \mu^{(s)}\big)
+  &\le \log 2 + \frac{1}{2} + \frac{2}{\delta_i}
+       + \log\!\left(1 + \frac{2}{e(2\log 2 - 1)}\right)
+       + e^{-\lambda_i / 7}\!\left(2\log(\mu_i + 2) + \frac{\lambda_i}{7}\right) \nonumber \\
+  &\quad + e^{-\lambda_i}(\mu_i + 1)\!\left[\frac{1}{\delta_i}
+           + (K - 1)\log\!\left(1 + \frac{K + e(\mu_i + 3)}{\delta_0 r}\right)\right].
+           \label{eq:retained-hi-full}
+\end{align}
+In particular, whenever $\delta_0 \ge 8$ and $\delta_i \mu_i \ge 21\log K$
+(with zero restriction on $\mu_j$ for $j \neq i$ and exact at every finite
+$D_j \ge 1$), $I_{f_{\delta_i}}(\nu_i^{(s)} \| \mu^{(s)}) \le 2.51 + O(K^{-2})$
+(strictly $< 2.60$ for all $K \ge 10$).
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:debruijn}(3) (at $u = 1$), $I_{f_{\delta_i}}(\nu_i^{(s)} \| \mu^{(s)})$
+is identically invariant under $(D_j)$, so work at pool level. Split
+$H_1^{(s)} = H^{(i)} + H^{(-i)}$ into hyperedges containing $i$ versus missing
+$i$, and drop the independent $H^{(-i)}$ by DPI. Put
+$A_i := \sum_{e \ni i} N_e \sim \Pois(\mu_i)$, $B_j \sim \Pois(\delta_j\mu_j)$,
+$S' := H^{(i)} + \1_{W_i} + B$ (so $S'_i = A_i + 1 + B_i$), and
+$\widetilde{w}_m^{\mathrm{1D}}(s') := \Pr(A_i = m,\, H^{(i)} + B = s') = e^{-\mu_i}\frac{\mu_i^m}{m!} q_m(s')$,
+where $q_m(s') := \Pr(\sum_{t=1}^m \1_{W_i^{(t)}} + B = s')$. By~\eqref{eq:recip-link}
+and finite-$D$ invariance, $I_{f_{\delta_i}} \le \E[\log(S'_i / \E[B_i \mid H^{(i)} + B = S'])]$.
+
+\emph{Step 1 (Exact Campbell--Mecke cancellation).}
+Conditioned on $A_i = a$, $S' \sim q_{a+1}$, while $q_{a+1}(s') > 0$ on
+$\supp(q_{a+1+b})$ since $B$ has full support on $\Z_{\ge 0}^{\cP}$ and dropping
+the last $b$ hyperedges from any realization leaves a valid nonnegative monomer
+vector. Hence for all $a \ge 0, b \ge 1$,
+\begin{equation}\label{eq:exact-qa1}
+  \E\!\left[\frac{\widetilde{w}_{a + 1 + b}^{\mathrm{1D}}(S')}{\widetilde{w}_{a + 1}^{\mathrm{1D}}(S')}
+    \;\middle|\; A_i = a\right]
+  = \sum_{s'} q_{a+1}(s')\,\frac{e^{-\mu_i}\frac{\mu_i^{a+1+b}}{(a+1+b)!} q_{a+1+b}(s')}{e^{-\mu_i}\frac{\mu_i^{a+1}}{(a+1)!} q_{a+1}(s')}
+  = \mu_i^b \frac{(a + 1)!}{(a + 1 + b)!}.
+\end{equation}
+
+\emph{Step 2 ($E_{\mathrm{good}} := \{B_i \ge \lambda_i/2\}$ and $E_{\mathrm{low}} := \{1 \le B_i < \lambda_i/2\}$).}
+Put $b_0 := \lfloor \lambda_i / 4 \rfloor$. On $E_{\mathrm{good}}$,
+$S'_i - m \ge B_i - b_0 \ge B_i/2$ for all $0 \le m \le A_i + 1 + b_0$; keeping
+only $m = A_i + 1$ in the denominator for $m > A_i + 1 + b_0$ gives
+\[
+  \frac{S'_i}{\E[B_i \mid H^{(i)} + B = S']}
+  \le 2\!\left(1 + \frac{A_i + 1}{B_i}\right)\!
+      \left(1 + \sum_{b = b_0 + 1}^{B_i} \frac{\widetilde{w}_{A_i + 1 + b}^{\mathrm{1D}}(S')}{\widetilde{w}_{A_i + 1}^{\mathrm{1D}}(S')}\right).
+\]
+For the first factor, $\lambda_i \ge 4 \implies B_i \ge \max(2, \lambda_i/2)$,
+so $\E[\1_{E_{\mathrm{good}}}\log(2(1 + (A_i+1)/B_i))] \le \log 2 + (\mu_i + 1)/\max(2, \lambda_i/2) \le \log 2 + \frac{1}{2} + \frac{2}{\delta_i}$
+for all $\mu_i > 0$. For the second factor,~\eqref{eq:exact-qa1} and
+$(a + 1)/(a + 1 + b)! \le 1/(a + b)!$ give
+$\sum_{b = b_0 + 1}^\infty \E[\mu_i^b (A_i+1)!/(A_i+1+b)!] \le \sum_{b = b_0 + 1}^\infty \Pr(A_i \ge b) = \E[(A_i - b_0)_+]$.
+Since $\delta_i \ge 8$, $b_0 + 1 > \lambda_i/4 \ge 2\mu_i$, so
+$(k - b_0)_+ \le k\cdot 2^{k - 2\mu_i}$ for all $k \ge 0$, whence
+$\E[(A_i - b_0)_+] \le 2\mu_i e^{-(2\log 2 - 1)\mu_i} \le \frac{2}{e(2\log 2 - 1)}$
+uniformly over all $\mu_i > 0$; Jensen on $\log(1 + \cdot)$ gives the fourth
+term of~\eqref{eq:retained-hi-full}.
+
+On $E_{\mathrm{low}}$, Poisson Chernoff gives $p_{\mathrm{low}} := \Pr(E_{\mathrm{low}}) \le e^{-\lambda_i(1 - \log 2)/2} \le e^{-\lambda_i/7}$.
+Splitting at $b_0 = 0$ gives $S'_i/\E[B_i \mid S'] \le (A_i + 2)(1 + X_0)$ with
+$\E[X_0] \le \E[A_i] = \mu_i$; independence of $B_i$ and $A_i$, monotonicity of
+$u \mapsto u\log(1 + \mu_i/u)$, and Jensen give the $e^{-\lambda_i/7}$ term of~\eqref{eq:retained-hi-full}.
+
+\emph{Step 3 (Zero-monomer event $\{B_i = 0\}$, probability $e^{-\lambda_i}$).}
+Retaining only $m = 0$ in the denominator gives
+$S'_i / \E[B_i \mid S'] \le \sum_{a = 0}^{A_i + 1} \binom{A_i + 1}{a} \delta_i^{-a} \E_{U^{(1..a)} \sim p_i}[\prod_{j \neq i} (S'_j)_{u_j}/(\delta_j\mu_j)^{u_j}]$.
+Using $(S'_j)_{u_j} \le (S'_j)^{u_j}$ and the binomial theorem gives
+$\le (1 + \delta_i^{-1}\E_{U \sim p_i}[\prod_{j \in U \setminus \{i\}} S'_j / (\delta_j\mu_j)])^{A_i + 1}$.
+Conditioning on $A_i = a_0$, pulling $a_0 + 1$ outside $\log$, applying Jensen
+over $(B_{-i}, W_i^{(1..a_0 + 1)})$, averaging over $B_{-i}$ ($\E[B_j/(\delta_j\mu_j)] = 1$),
+and expanding $\prod_{j \in U \setminus \{i\}}(1 + (\delta_j\mu_j)^{-1}\sum_{t=1}^{a_0+1}\1\{j \in W_i^{(t)}\})$
+over subsets $J \subset U \setminus \{i\}$ and kernel partitions
+$\sigma \in \Part(J)$ (using $\delta_j \ge \delta_0$ and Spread Condition~\textup{(S)},
+$r_{C \cup \{i\}}^{(s)} \le e r^{-|C|}$) yields
+\begin{align*}
+  \E\!\left[\prod_{j \in U \setminus \{i\}} \frac{S'_j}{\delta_j\mu_j} \;\middle|\; B_i = 0, A_i = a_0\right]
+  &\le \sum_{J \subset U \setminus \{i\}} \frac{1}{(\delta_0 r)^{|J|}}
+       \sum_{\sigma \in \Part(J)} \big(e(a_0 + 1)\big)^{|\sigma|} \\
+  &\le \left(1 + \frac{K + e(a_0 + 1)}{\delta_0 r}\right)^{K - 1},
+\end{align*}
+since the Touchard polynomial satisfies
+$T_k(x) = \sum_{j=1}^k S(k, j) x^j \le \sum_{j=1}^k \binom{k}{j} k^{k - j} x^j \le (k + x)^k$.
+Using $\log(1 + \delta_i^{-1} X^{K-1}) \le \delta_i^{-1} + (K-1)\log X$ and
+weighting by $(A_i + 1)/(\mu_i + 1)$ with Jensen ($\E[(A_i+1)^2]/\E[A_i+1] \le \mu_i + 3$)
+proves~\eqref{eq:retained-hi-full}. Evaluating the constants at $\delta_0 \ge 8$,
+$\lambda_i \ge 21\log K$ gives $\le 2.51 + O(K^{-2})$ (and $< 2.60$ for $K \ge 10$).
+\end{proof}
+
+\begin{lemma}[KL Sandwich, Posterior Monotonicity, and Multi-Draw Parseval Identity]\label{lem:pc-toolkit}
+The following three probabilistic and Fourier estimates hold:
+\begin{enumerate}
+  \item \textup{(Universal uniform-reference KL sandwich.)}
+    For any discrete laws $P, Q, R$ with $Q = p_0 R + (1 - p_0)\widetilde{Q}$
+    ($p_0 \in (0, 1]$) and $P, \widetilde{Q} \ll R$,
+    \begin{equation}\label{eq:kl-sandwich}
+      D_{\KL}(P \| Q)
+      \le \chi^2(P \| R) + \log 2
+          + \left(4\,\chi^2(\widetilde{Q} \| R) + \frac{1}{2}\sqrt{\chi^2(P \| R)}\right)\log\frac{1}{p_0}.
+    \end{equation}
+  \item \textup{($x'$-vs-$x$ posterior-ratio monotonicity on symmetric boxes.)}
+    On a symmetric $d$-partite box of edge rate $u$ and monomer rate
+    $\lambda_j = \delta_j u$ per part, let $w_m(n) := \Pr(A = m, A + B = n)$
+    for $n = (A + 1 + B_1, \dots, A + 1 + B_d)$ and put $n' := n - e_1$. Then on
+    $\{B_1 \ge 1\}$, for every integer $b \ge 1$,
+    \begin{equation}\label{eq:post-mono}
+      \frac{w_{A + 1 + b}(n')}{w_{A + 1}(n')}
+      = \frac{(B_1 - b)_+}{B_1}\cdot\frac{w_{A + 1 + b}(n)}{w_{A + 1}(n)}
+      \le \frac{w_{A + 1 + b}(n)}{w_{A + 1}(n)}.
+    \end{equation}
+  \item \textup{(Exact multi-draw Fourier--Parseval $\chi^2$ identity on $\Z_q^a$.)}
+    Fix integers $K \ge 3$, $q \ge 2$, and $S_1, \dots, S_{K-1} \ge a \ge 1$.
+    Draw $z_{j, 1}, \dots, z_{j, S_j} \stackrel{\mathrm{iid}}{\sim} \Unif(\Z_q)$
+    independently across $j \in [K - 1]$. Conditional on $Z = (z_{j, u})$, let
+    $p_Z^{(a)}$ be the law on $\Z_q^a$ of $(Z_K^{(1)}, \dots, Z_K^{(a)})$ where
+    $Z_K^{(r)} := -\sum_{j=1}^{K-1} z_{j, i_{j, r}} \pmod q$ and
+    $(i_{j, 1}, \dots, i_{j, a})$ is drawn uniformly without replacement from
+    $[S_j]$, independently across $j$. Then
+    \begin{equation}\label{eq:fourier-parseval}
+      \E_Z\!\Big[\chi^2\!\big(p_Z^{(a)} \,\|\, \Unif(\Z_q^a)\big)\Big]
+      = \sum_{\bt \in \Z_q^a \setminus \{\mathbf{0}\}}
+        \prod_{j=1}^{K-1} \frac{\prod_{v \in \Z_q \setminus \{0\}} m_v(\bt)!}{(S_j)_{k(\bt)}},
+    \end{equation}
+    where $k(\bt) := |\{r \in [a] : t_r \neq 0\}|$ and
+    $m_v(\bt) := |\{r \in [a] : t_r = v\}|$. If $z_{1, i_{1, 1}} = x_1 \in \Z_q$
+    is deterministic and $(i_{1, 2}, \dots, i_{1, a})$ is drawn without
+    replacement from $S_1 - 1$ iid uniform elements of $\Z_q$ (law
+    $p_{Z, x_1}^{(a)}$), the $j = 1$ factor in~\eqref{eq:fourier-parseval} is
+    replaced by $\prod_{v \neq 0} m_v(\bt_{2..a})! / (S_1 - 1)_{k(\bt_{2..a})}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+1. Put $E := \{\widetilde{Q}(y) \ge \frac{1}{2} R(y)\}$. On $E$,
+$Q \ge \frac{1}{2} R$ gives $\log(P/Q) \le \log 2 + \log(P/R)$; on $E^c$,
+$Q \ge p_0 R$ gives $\log(P/Q) \le \log(1/p_0) + \log(P/R)$. Averaging under $P$
+yields $D_{\KL}(P \| Q) \le D_{\KL}(P \| R) + \log 2 + P(E^c)\log(1/p_0)$.
+Applying $D_{\KL}(P \| R) \le \chi^2(P \| R)$, Chebyshev's bound
+$R(E^c) = \Pr_R(\widetilde{Q}/R - 1 < -1/2) \le 4\chi^2(\widetilde{Q} \| R)$,
+and $P(E^c) - R(E^c) \le \TV(P, R) \le \frac{1}{2}\sqrt{\chi^2(P \| R)}$
+proves~\eqref{eq:kl-sandwich}.
+
+2. For $m \le n_1 - 1$,
+$w_m(n')/w_m(n) = \Pr(\Pois(\lambda_1) = n_1 - 1 - m)/\Pr(\Pois(\lambda_1) = n_1 - m) = (n_1 - m)/\lambda_1$
+(and $0$ if $m = n_1$). Dividing at $m = A + 1 + b$ by $m = A + 1$ (where
+$n_1 - (A + 1) = B_1 \ge 1$) cancels $\lambda_1$ and proves~\eqref{eq:post-mono}.
+
+3. By Parseval's identity on $\Z_q^a$ ($\omega := e^{2\pi i / q}$),
+$\chi^2(p_Z^{(a)} \| \Unif(\Z_q^a)) = \sum_{\bt \neq \mathbf{0}} |\widehat{p}_Z^{(a)}(\bt)|^2$,
+where $\widehat{p}_Z^{(a)}(\bt) = \prod_{j=1}^{K-1} \widehat{p}_{Z, j}(\bt)$ and
+$\widehat{p}_{Z, j}(\bt) = (S_j)_a^{-1}\sum_{\text{distinct }\mathbf{i}} \omega^{-\sum_{r=1}^a t_r z_{j, i_r}}$.
+Independence across $j$ factors $\E_Z[|\widehat{p}_Z^{(a)}(\bt)|^2] = \prod_{j=1}^{K-1} \E_{z_j}[|\widehat{p}_{Z, j}(\bt)|^2]$.
+Expanding $|\sum_{\text{distinct }\mathbf{i}}|^2 = \sum_{\mathbf{i}, \mathbf{i}'} \omega^{\sum_r t_r(z_{j, i'_r} - z_{j, i_r})}$,
+the expectation over iid uniform $z_{j, 1..S_j}$ equals $1$ iff $\mathbf{i}$ and
+$\mathbf{i}'$ place identical nonzero frequencies on identical indices of $[S_j]$,
+and $0$ otherwise. For each of the $(S_j)_a$ choices of $\mathbf{i}$, exactly
+$(\prod_{v \neq 0} m_v(\bt)!)\cdot (S_j - k(\bt))_{a - k(\bt)}$ choices of
+$\mathbf{i}'$ match, yielding $\prod_{v \neq 0} m_v(\bt)! / (S_j)_{k(\bt)}$.
+The $p_{Z, x_1}^{(a)}$ modification follows identically since $|\omega^{-t_1 x_1}| = 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:saturation}(d)]
+Set $\delta := 96\log K$ ($K \ge 64$) and split at the single threshold
+$m_0^{\mathrm{thr}} := K / (\delta r) = K / (96 r \log K)$.
+
+\emph{Regime 2 ($m_0 \ge K / (\delta r)$).}
+Since $r_{j+1}^{(s)} = (r m_0)^{-j}$ for $0 \le j \le K - 2$ and
+$r_K^{(s)} = r^{-(K - 1)}$, Proposition~\ref{prop:wu-chain} yields
+$\WuEndpt(\delta) \le \PoisfDiv(\delta) \le K\log(\delta + (1 + \frac{1}{\delta r m_0})^{K-1} + (\delta r)^{-(K-1)}) \le K\log(\delta + e + 1) \le K\log(96\log K) + K$.
+
+\emph{Regime 1 ($1 \le m_0 < K / (\delta r)$).}
+Put $u := r m_0 \ge 1$; note $\delta u < K$ automatically. Fix $v_1 = (1, x_1)$
+(all $K q$ vertices are symmetric), split the histogram into
+$X := (Y_1, \dots, Y_{K-1}, S_K)$ (residue histograms in parts $1, \dots, K - 1$
+plus total count $S_K = \sum_z h_{K, z}$) and $Y := Y_K$, and apply the
+universal $I_{f_\delta}$ chain rule~\eqref{eq:ifd-chain}.
+Marginalized to $X$, every hyperedge draws $(z_1, \dots, z_{K-1}) \in \Z_q^{K-1}$
+iid uniform and increments $S_K$ by $1$, so $X$ is a finite pool blowup
+($D_1 = \dots = D_{K-1} = q, D_K = 1$) of a symmetric $K$-partite box of rate
+$u \ge 1$. Lemma~\ref{lem:retained-hi} gives
+$I_{f_\delta}(X_P \| X_Q) \le 2.51 + O(K^{-2}) < 2.60$.
+
+For $\Delta_{\mathrm{cond}}$, apply convexity of $D_{\KL}(\cdot \| Y_{K, Q} \mid X_Q)$
+in its first argument over the unconditional $A_P = A_0 + 1$ ($A_0 \sim \Pois(u)$).
+Put $a_{\max} := \lfloor \frac{1}{8}\delta u \rfloor = \lfloor 12 u \log K \rfloor \le \lfloor K/8 \rfloor$,
+$b_0 := \lfloor \frac{1}{16}\delta u \rfloor = \lfloor 6 u \log K \rfloor$,
+$q_{\mathrm{big}}(x) := \Pr(A_Q > a_{\max} \mid X_Q = x)$, and
+$\cG := \{A_P \le a_{\max},\; \frac{1}{2}\delta u \le S_j \le 4\delta u\ \forall j \in [K],\; q_{\mathrm{big}}(X_P) \le \frac{1}{2}\}$.
+Since $K \ge 64$ and $u \ge 1$, $b_0 - 1 \ge 5.5 u\log K$, so
+$e u / (b_0 - 1) \le e / (5.5 \log 64) < e^{-2.13}$ and hence
+$\E[(A_0 - (b_0 - 1))_+] \le u e^{-u}(e u/(b_0 - 1))^{b_0 - 1} \le u e^{-u} K^{-11.7 u}$.
+Combining~\eqref{eq:post-mono}, \eqref{eq:exact-qa1}, and Poisson Chernoff on
+$S_j$ (lower-tail rate $96(\frac{1}{2} - \frac{1}{2}\log 2) u\log K > 14.7 u\log K$,
+upper-tail rate $> 40 u\log K$) gives
+$\Pr(\cG^c) \le 5 u e^{-u} K^{-11.7 u} + K^{1 - 14.7 u}$.
+\begin{itemize}
+  \item \emph{On $\cG^c$:} Retaining $A_Q = 0$ (where
+    $Y_{K, Q} \mid (X_Q, A_Q = 0) = R_{S_K} := \Mult(S_K, \Unif(\Z_q))$) gives
+    $D_{\KL} \le \log(1/p_0(x)) + S_K \log q$. On the symmetric $K$-box,
+    \[
+      \frac{1}{p_0(x)}
+      = \sum_{m=0}^{n'_{\min}} \frac{u^m}{m!}
+        \prod_{j=1}^K \frac{(n'_j)_m}{(\delta u)^m}
+      \le e^u \prod_{j=1}^K \max\!\left(1, \frac{n'_j}{\delta u}\right)^{n'_{\min}},
+    \]
+    so $\log(1/p_0(x)) \le u + n'_{\min}\sum_j n'_j/(\delta u)$. With
+    $\log q = (K - 1)\log m_0 \le K\log(e u)$, the $L^2$ norm under $X_P$ is
+    $\le 3 K \delta u \log(e u)$; Cauchy--Schwarz with $\sqrt{\Pr(\cG^c)}$
+    contributes $< 10^{-5}$ uniformly for all $K \ge 64, u \ge 1$.
+  \item \emph{On $\cG$:} Dropping $\{A_Q > a_{\max}\}$ loses at most $\log 2$.
+    Applying~\eqref{eq:kl-sandwich} with reference $R_{S_K}$ (using convexity
+    of $\chi^2(\cdot \| R_{S_K})$ and DPI from $\Unif(\Z_q^a)$ to $R_{S_K}$)
+    reduces $\Delta_{\mathrm{cond}}$ on $\cG$ to $\log 4$ plus the
+    $\log(1/p_0)$-weighted $\chi^2$ expectations from~\eqref{eq:fourier-parseval}.
+    For any $1 \le a \le a_{\max} \le \frac{1}{8}\delta r m_0 \le K/8$ and
+    $S_j \ge \frac{1}{2}\delta r m_0$, every $\bt \in \Z_q^a \setminus \{\mathbf{0}\}$
+    of Hamming weight $k \in [a]$ and $s \in [k]$ distinct nonzero values has
+    $\prod_v m_v(\bt)! \le k^{k - s}$, $(S_j)_k \ge (\frac{1}{4}\delta r m_0)^k$,
+    and $q^s = m_0^{s(K-1)}$. Since $k/m_0 \le \delta r / 8$ and
+    $8/(\delta r) \le 8/(96\log 64) < 1/32$,
+    \[
+      \frac{m_0^s \prod_v m_v(\bt)!}{(S_j)_k}
+      \le \left(\frac{4}{\delta r}\right)^k \left(\frac{k}{m_0}\right)^{k - s}
+      \le 2^{-k}\left(\frac{8}{\delta r}\right)^s
+      \le 2^{-(k + 5)}.
+    \]
+    Summing over $k \in [a], s \in [k]$ (at most $\binom{a}{k} s^k \le K^{2k}$
+    compositions per $(k, s)$) gives
+    $\E_X[\chi^2(Q_a \| R_{S_K})] \le K^3 2^{-6(K-1)}$ and (since fixing $x_1$
+    alters the $j = 1$ factor by at most $S_1 \le 4 K$)
+    $\E_X[\chi^2(P_a \| R_{S_K})] \le 4 K^4 2^{-6(K-1)}$. Multiplying by
+    $\log(1/p_0(x)) \le u + 4 K\delta u \log 4$ contributes $< 10^{-11}$ for
+    all $K \ge 64$.
+\end{itemize}
+Hence $\Delta_{\mathrm{cond}} \le \log 4 + 10^{-5}$, and~\eqref{eq:ifd-chain}
+gives $I_{f_\delta} \le 2.60 + \log 4 + \sqrt{\frac{1}{2}\log 4} + 10^{-4} < 4.83 < 5$,
+proving $\WuEndpt(96\log K) \le K\log(96\log K) + 5 K$.
+\end{proof}
+
+% ============================================================================
+\section{Impossibility of Vertex-Ordered Wu Bounds (\texorpdfstring{Theorem~\ref{thm:impossibility}}{Theorem 3})}\label{sec:thm3}
+% ============================================================================
+
+We first establish the ordered block-chain-rule Wu Poisson MLSI hierarchy, its
+refinement monotonicity, and its exact finite-pool blowup invariance.
+
+\begin{proposition}[Ordered Block-Chain-Rule Wu Poisson MLSI Hierarchy]\label{prop:ordered-wu}
+For every finite hypergraph $W$, $s > 0$, $\bdelta \in (0, \infty)^{\cA}$, and
+ordered partition $\cB = (B_1, \dots, B_T)$ of $\cA$:
+\begin{enumerate}
+  \item \textup{(Zero-collision ordered chain.)}
+    \begin{align*}
+      P_s - \frac{H(H_1^{(s)})}{s}
+      &\le \sum_{v \in \cA} \pi_v\log(1 + \delta_v)
+           + \frac{1}{s}\TC\!\big(\widetilde{H}_1^{(s)}(\bdelta)\big) \\
+      &\le \OrdWu(\cB, \bdelta)
+       \le \OrdWuEndpt(\cB, \bdelta).
+    \end{align*}
+  \item \textup{(Refinement monotonicity and pool-respecting invariance.)}
+    Whenever $\cB'$ refines $\cB$ (preserving block order),
+    $\OrdWu(\cB', \bdelta) \le \OrdWu(\cB, \bdelta) \le \WuRHS(\bdelta)$ and
+    $\OrdWuEndpt(\cB', \bdelta) \le \OrdWuEndpt(\cB, \bdelta) \le \WuEndpt(\bdelta)$.
+    In particular, vertex orderings $\pi \in S_{\cA}$ achieve the sharpest
+    bounds across all ordered partitions. Furthermore, on any single-multiplicity
+    pool blowup $(\cP, \cE_0)$ with pool-constant $\delta_v \equiv \delta_i$,
+    for every pool-respecting ordered partition $\cB$ (each $B_t$ is a union of
+    whole pools $P_i$), both $\OrdWu(\cB, \bdelta)$ and $\OrdWuEndpt(\cB, \bdelta)$
+    are identically invariant under arbitrary finite $(D_i)_{i \in \cP}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+1. Write $Q_{B_t} := \bigotimes_{v \in B_t} \Pois(\lambda_v)$ and
+$P_{t, x}(y) := \Pr(\widetilde{H}_{1, B_t}^{(s)} = y \mid \widetilde{H}_{1, B_{< t}}^{(s)} = x)$
+(where $\mu_{B_{< t}}^{(s)}(x) > 0$ everywhere by monomer support). By the
+chain rule of KL divergence,
+$\TC(\widetilde{H}_1^{(s)}(\bdelta)) = \sum_{t=1}^T \E_{X \sim \mu_{B_{< t}}^{(s)}}[D_{\KL}(P_{t, X} \| Q_{B_t})]$.
+Applying Wu's multivariate Poisson MLSI \cite{wu2000} (obtained for any
+conditional density $f_x(y) := P_{t, x}(y)/Q_{B_t}(y) > 0$ via the 1D
+percolation identity or standard truncation) on block $B_t$ gives
+\[
+  D_{\KL}(P_{t, x} \| Q_{B_t})
+  \le \sum_{v \in B_t} \left(
+    \E\!\left[Y_v \log\frac{f_x(Y)}{f_x(Y - \1_v)} \;\middle|\; X = x\right]
+    - \E[Y_v \mid X = x] + \lambda_v\right).
+\]
+Crucially, for every $v \in B_t$ and $y_v \ge 1$, the conditioning marginal
+$\mu_{B_{< t}}^{(s)}(x)$ cancels identically:
+\[
+  \frac{f_x(y)}{f_x(y - \1_v)}
+  = \frac{\mu_{B_{\le t}}^{(s)}(x, y)}{\mu_{B_{\le t}}^{(s)}(x, y - \1_v)}\frac{y_v}{\lambda_v}
+  = \frac{\delta_v}{1 + \delta_v}\frac{y_v}{q_{v, B_{\le t}}^{(\bdelta)}(x, y)}.
+\]
+Averaging over $X \sim \mu_{B_{< t}}^{(s)}$ via Tonelli's theorem cancels
+$-\E[Y_v] + \lambda_v = 0$ and reproduces
+$s\sum_{v \in B_t} (1 + \delta_v)\pi_v D_{\KL}(M_{v, B_{\le t}}^{(s)} \| Q_{v, B_{\le t}}^{(s)})$
+(by Campbell--Mecke applied to the restricted hypergraph $W \cap B_{\le t}$).
+Summing over $t = 1, \dots, T$ and applying Lemma~\ref{lem:divergences}(1) to
+each term proves Part~1.
+
+2. If $\cB'$ refines $\cB$, then every $v \in B'_{t'} \subset B_t$ satisfies
+$B'_{\le t'} \subset B_{\le t}$, so coordinate projection and DPI for $D_{\KL}$
+and $I_{f_{\delta_v}}$ give refinement monotonicity. If $\cB$ is
+pool-respecting, every prefix $B_{\le t}$ is a union of complete pools, so
+$W \cap B_{\le t}$ is itself a single-multiplicity pool blowup, and
+Theorem~\ref{thm:debruijn}(3) (at $u = 1$) gives exact finite-$(D_i)$ invariance.
+\end{proof}
+
+\subsection{Construction of \texorpdfstring{$\cF_{\mathrm{cyc}}^*(K, a, q)$}{F\_cyc*(K, a, q)} and Cauchy Nonsingularity}\label{subsec:fcyc-def}
+
+Fix integers $K \ge 16$, $a := \lfloor K^{1/2}\rfloor \ge 4$, and any prime
+power $q \in [K^4, 2 K^4]$ (guaranteed to exist by Bertrand's postulate).
+Because $K + 1 + K a \le K + 1 + K^{3/2} < K^4 \le q$, we may choose
+$K + 1 + K a$ pairwise distinct elements
+$x_0, \dots, x_{K-1}, y_0, (y_{s_0, k})_{0 \le s_0 < K,\; 1 \le k \le a} \in \F_q$.
+For each cyclic shift $s_0 \in \{0, \dots, K - 1\}$, put
+$L_{s_0} := \{s_0, s_0 + 1, \dots, s_0 + a - 1\} \pmod K$,
+$R_{s_0} := \{0, \dots, K - 1\} \setminus L_{s_0}$ ($|R_{s_0}| = N := K - a$),
+and define the shift-specific $N \times a$ row-scaled Cauchy matrix
+\begin{equation}\label{eq:shift-cauchy}
+  M^{(s_0)}_{r', k} := \frac{x_{r'} - y_0}{x_{r'} - y_{s_0, k}} \in \F_q
+  \qquad (r' \in R_{s_0},\; 1 \le k \le a).
+\end{equation}
+Multiplying each row $r'$ by $(x_{r'} - y_0)^{-1} \neq 0$ turns
+$[\1 \mid M^{(s_0)}]$ into the genuine Cauchy matrix
+$((x_{r'} - y_{s_0, k})^{-1})_{r', k}$ (setting $y_{s_0, 0} := y_0$) and, for
+every $s_0 \neq s'_0$, turns $[\1 \mid M^{(s_0)} \mid M^{(s'_0)}]$ on rows
+$R_{s_0} \cap R_{s'_0}$ into a genuine Cauchy matrix with $2 a + 1$ pairwise
+distinct poles $\{y_0\} \cup \{y_{s_0, k}\} \cup \{y_{s'_0, k}\}$. By the Cauchy
+determinant formula \cite{macwilliamssloane1977}, every square submatrix of
+$[\1 \mid M^{(s_0)}]$ and every square submatrix of
+$[\1 \mid M^{(s_0)} \mid M^{(s'_0)}]$ (for $s_0 \neq s'_0$) is nonsingular
+over $\F_q$.
+
+Set $\cA := \{0, \dots, K - 1\} \times \F_q \times \F_q$ ($D_0 = 1$, $K q^2$
+vertices; or blow up every pool uniformly by $D_0 \ge 1$). Define
+$\cF_{\mathrm{cyc}}^*(K, a, q)$ as the uniform law over all $K q^{K + 1}$
+shift-labeled words indexed by
+$(s_0, c, \alpha_1, \dots, \alpha_a, (z_{r'})_{r' \in R_{s_0}}) \in \{0, \dots, K - 1\} \times \F_q^{a+1} \times \F_q^N$
+with vertex coordinates
+\begin{equation}\label{eq:fcyc-words}
+  w_{s_0 + k - 1} := (c, \alpha_k) \quad (1 \le k \le a),
+  \qquad
+  w_{r'} := (b_{r'}, z_{r'}),
+  \quad
+  b_{r'} := c + \sum_{k=1}^a M^{(s_0)}_{r', k}\alpha_k \quad (r' \in R_{s_0}).
+\end{equation}
+Set scale $m := q$ and $s = r q$ with $r = K^\rho$, $\rho \in [0, 1/2)$.
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:impossibility}}{Theorem 3}}\label{subsec:thm3-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:impossibility}]
+\emph{Part 1 (Regularity and strict constant-$1$ spread).}
+For every fixed part $j$ and every shift $s_0$, $w_j$ is uniform on $\F_q^2$,
+so $\pi_v = (q^2 D_0)^{-1}$ identically for all $v \in \cA$. For any nonempty
+subset $I$ hitting $b = \ell + t$ distinct parts ($\ell := |I \cap L_{s_0}|$,
+$t := |I \cap R_{s_0}|$) and any fixed shift $s_0$, the $t$ dummy tags
+$(z_{r'})_{r' \in I \cap R_{s_0}}$ are independent uniform on $\F_q^t$ and
+independent of $(c, \alpha)$. If $\ell \ge 1$, $I \cap L_{s_0}$ pins $c$ and
+$\ell$ variables $\alpha_k$, leaving $a - \ell$ free variables subject to $t$
+independent linear equations from $M^{(s_0)}$ (rank $\min(t, a - \ell)$), so
+$\Pr(I \subset W \mid s_0) \le q^{-t}\cdot q^{-(1 + \ell + \min(t, a - \ell))} \le q^{-(1 + b)}$.
+If $\ell = 0, t \ge 1$, $[\1 \mid M^{(s_0)}]$ has full rank $\min(t, a + 1) \ge 1$,
+giving $\Pr(I \subset W \mid s_0) \le q^{-t}\cdot q^{-\min(t, a + 1)} \le q^{-(1 + b)}$.
+Averaging over $s_0$ gives $p_I \le q^{-(1 + b)}$, hence
+$r_I^{(q)} = q p_I / q^{-b} \le 1$ (with equality at $b = 1$).
+
+\emph{Part 2 (True saturation, $O(K)$ total correlation, and six-line $\PercWuEndpt(2)$ closure).}
+Index Poisson word multiplicities by shift-labeled words $(N_{s_0, w})$ (rate
+$r / (K q^K D_0^K)$ each across $K q^{K+1} D_0^K$ tuples), so
+$H_1^{(s)} = \sum N_{s_0, w} \1_w$ and
+$H((N_{s_0, w})) / s \ge P_s + (K - 1)\log r + \log K + 1$. Given any colliding
+histogram $h$ with total word count $N = \sum N_{s_0, w}$ and slice counts
+$S_{j, x} := \sum_{y, d} h_{(j, x, y, d)} \sim \Pois(r)$, every realization
+$(n_{s_0, w})$ of $h$ is uniquely reconstructed from:
+(i)~the shift counts $(N_0, \dots, N_{K-1})$ ($\le \binom{N + K - 1}{K - 1}$ choices)
+and the choice of which $N_{s_0}$ formal hits in part $s_0$ are the shift-$s_0$
+anchors ($\prod_{s_0} \binom{N}{N_{s_0}} \le (e K)^N$ choices); and
+(ii)~for each slice $(j, x) \in [K] \times \F_q$, one total ordering of the
+$S_{j, x}$ formal hits in slice $(j, x)$ (listing non-anchor $L$-hits in
+canonical anchor order followed by $R$-hits in canonical anchor order,
+$\le \prod_{j, x} S_{j, x}!$ choices). From the anchors one reads every $c(e)$,
+recovers all $L$-hits and hence $(c(e), \alpha(e))$ and $(b_{r'}(e))$, and then
+reads all $R$-hits uniquely. Using $\E[\log(S_{j, x}!)] \le r\log r + 1$ for
+$S_{j, x} \sim \Pois(r)$ gives
+$s^{-1} H((N_{s_0, w}) \mid H_1^{(s)}) \le \frac{K\log(s + K)}{s} + \log(e K) + K(\log r + 1/r) \le \log K + 2 + K(\log r + 1/r)$
+(for $q \ge K^2$). Subtracting from $H((N_{s_0, w}))/s$ cancels $\pm \log K$
+and yields $P_s - H(H_1^{(s)})/s \le \log r + K/r + 1 \le 2 K$ (for $1 \le r \le K$).
+Lemma~\ref{lem:divergences}(3) adds
+$\frac{1}{2}\sum_v \pi_v\mu_v = \frac{K r}{2 q D_0} \le \frac{K^2}{2 K^4} < 1$,
+giving $s^{-1}\TC(\widetilde{H}_1^{(s)}(\bdelta)) \le 3 K + 1$ for all
+$\bdelta \in [0, \infty)^{\cA}$ and $D_0 \ge 1$.
+
+For the direct six-line $\PercWuEndpt(2)$ closure across all $D_0 \ge 1$ (and
+$D_0 \to \infty$) and all $r \ge 1$: by Theorem~\ref{thm:debruijn}(3),
+$\PercWuEndpt(2)$ is invariant under $D_0$, so set $D_0 = 1$. Fix any vertex
+$v_0 = (j_0, x_0, y_0)$ ($\mu_{v_0} = r/q$). Split the size-biased word
+$W_{v_0}$ into two disjoint events:
+\begin{itemize}
+  \item \emph{Right-role branch $E_R := \{j_0 \in R_{s_0}(W_{v_0})\}$ (exact probability $(K - a)/K$):}
+    Because $y_0 = z_{j_0}$ is a pure uniform dummy tag on $R_{s_0}$,
+    $(W_{v_0} \setminus \{v_0\})^{(u)} \mid E_R$ has the exact law of
+    $(w \setminus \{(j_0, x_0, z_{j_0}(w))\})^{(u)}$ for every arrival $w$ in
+    the independent thinned PPP $H^{(j_0, x_0, \mathrm{R}, \mathrm{out})}$ of
+    words hitting slice $(j_0, x_0)$ on their right side whose vertex at $j_0$
+    was erased by $u$-percolation (rate $(1 - u)\mu_{s, R}$ with
+    $\mu_{s, R} := \frac{K - a}{K} r \ge \frac{1}{2} r$). Lemma~\ref{lem:heavy-eventsplit}(1)
+    at $\delta = 2$ gives
+    \[
+      \frac{K - a}{K}\int_0^1 I_{f_2}\!\big(\nu_{v_0, u}^{E_R} \,\|\, \mu_u\big)\, du
+      \le \frac{K - a}{K}\!\left(\log\!\left(\frac{3}{2} + \frac{1}{2\mu_{s, R}}\right)
+          + \frac{\log(1 + 3\mu_{s, R})}{3\mu_{s, R}}\right)
+      \le \frac{K - a}{K}\cdot 1.53.
+    \]
+  \item \emph{Left-role branch $E_L := \{j_0 \in L_{s_0}(W_{v_0})\}$ (exact probability $a/K$):}
+    Applying Lemma~\ref{lem:heavy-eventsplit}(2) to $H^{(v_0, \mathrm{L}, \mathrm{out})}$
+    (rate $(1 - u)\mu_{v, L}$ with $\mu_{v, L} := \frac{a}{K}\frac{r}{q}$) and
+    integrating via~\eqref{eq:log-integral} gives
+    \[
+      \frac{a}{K}\int_0^1 I_{f_2}\!\big(\nu_{v_0, u}^{E_L} \,\|\, \mu_u\big)\, du
+      \le \frac{a}{K}\!\left(\log\!\left(\frac{3}{2} + \frac{1}{2\mu_{v, L}}\right)
+          + \frac{\log(1 + 3\mu_{v, L})}{3\mu_{v, L}}\right)
+      \le \frac{a}{K}(6\log K),
+    \]
+    since $\log(1 + 3\mu_{v, L})/(3\mu_{v, L}) \le 1$ and
+    $\log(\frac{3}{2} + \frac{K q}{2 a r}) + 1 \le 6\log K$ for $q \le 2 K^4, K \ge 16$.
+\end{itemize}
+Convexity of $I_{f_2}(\cdot \| \mu_u)$, summing over all $K q^2$ vertices
+($\sum_v \pi_v = K$), and adding $K\log 2$ yield
+$\PercWuEndpt(2) \le K\log 2 + 2 K + 6 K^{1/2}\log K = O(K)$.
+
+\emph{Part 3 (Impossibility of arbitrary vertex-ordered $\OrdWu(\pi, \bdelta)$ at $D_0 = 1$).}
+Fix $\rho \in [0, 1/2)$, any $\eps \in (0, \frac{1}{2}(\frac{1}{2} - \rho))$,
+put $\eta := \eps/2 \in (0, 1/4)$, $a := \lfloor K^{1/2}\rfloor$, $N := K - a$,
+$r := K^\rho$, and fix arbitrary $\pi = (v_1, \dots, v_{|\cA|}) \in S_{\cA}$
+and $\bdelta \in (0, \infty)^{\cA}$. Let $M := \sum_{v \in \cA} \pi_v\log(1 + \delta_v)$.
+If $M \ge (\frac{1}{2} - \rho - \eps) K\log K$, then
+$\OrdWu(\pi, \bdelta) \ge M$ already yields~\eqref{eq:thm3-imposs}. Assume now
+$M < (\frac{1}{2} - \rho - \eps) K\log K$.
+
+\emph{Step 1 ($U_{\mathrm{early}} / U_{\mathrm{late}}$ median split along $\pi$).}
+Set $\delta_* := \max(1, \exp(\frac{M}{(1 - \eta) K}) - 1)$,
+$\lambda_* := (1 + \delta_*) r$, and
+$\cG_0 := \{v \in \cA : \delta_v \le \delta_*\}$. By Markov's inequality on
+$\pi_v$, $\sum_{v \in \cG_0} \pi_v \ge \eta K$. Since
+$\frac{\frac{1}{2} - \rho - \eps}{1 - \eps/2} + \rho = \frac{1}{2} - \frac{\eps(3/4 + \rho/2)}{1 - \eps/2} < \frac{1}{2} - \frac{3\eps}{4}$,
+we have $\lambda_* \le 2 K^{\frac{1}{2} - \frac{3\eps}{4}}$. Let $j_*$ be the
+smallest index with $|\{v_1, \dots, v_{j_*}\} \cap \cG_0| \ge \frac{1}{2}|\cG_0|$,
+and set
+\[
+  U_{\mathrm{early}} := \{v_1, \dots, v_{j_*}\} \cap \cG_0,
+  \qquad
+  U_{\mathrm{late}} := \{v_{j_* + 1}, \dots, v_{|\cA|}\} \cap \cG_0.
+\]
+Since $\pi_v = q^{-2}$ is uniform, $\sum_{v \in U_{\mathrm{early}}} \pi_v \ge \frac{\eta}{2} K$
+and $\sum_{v \in U_{\mathrm{late}}} \pi_v \ge \frac{\eta}{2} K - q^{-2} \ge \frac{\eta}{3} K$
+(for $K \ge K_0(\rho, \eps)$). Crucially, every $v_j \in U_{\mathrm{late}}$
+simultaneously satisfies $U_{\mathrm{early}} \subset V_{< j}$ and
+$\delta_{v_j} \le \delta_*$.
+
+\emph{Step 2 (Full-$\F_q^{a-1}$ search and $\{h_{v_0} = 1\}$ exact-match annihilation test).}
+For each $v_0 = v_j = (j_0, c, \alpha_0) \in U_{\mathrm{late}}$ and each shift
+$s_0$ with $j_0 \in L_{s_0}$, let $\cC_{\mathrm{dist}}(v_0, s_0)$ be the
+deterministic set of all $\alpha' \in \F_q^{a-1}$ (completing $\alpha_0$ at
+$j_0 \in L_{s_0}$) whose $N$ right slices $b_{r'}(\alpha')$ ($r' \in R_{s_0}$)
+are pairwise distinct ($|\cC_{\mathrm{dist}}(v_0, s_0)| \le q^{a-1}$). Define
+the filtered $U_{\mathrm{early}}$ slice count
+$\widetilde{S}_{r', b}^{U_{\mathrm{early}}}(h) := \sum_{z : (r', b, z) \in U_{\mathrm{early}}} h_{(r', b, z)}$,
+its exact unconditional mean
+$\mu_{r', b}^{U_{\mathrm{early}}} := \sum_{z : (r', b, z) \in U_{\mathrm{early}}} (1 + \delta_{(r', b, z)})\frac{r}{q} \in [0, \lambda_*]$,
+and the $h|_{V_{\le j}}$-measurable test event
+\begin{equation}\label{eq:ev0-clean}
+  \begin{aligned}
+    E_{v_0}^{\mathrm{clean}}
+    &:= \{h_{v_0} = 1\} \cap \bigcup_{s_0 :\, j_0 \in L_{s_0}}
+       \left\{\exists \alpha' \in \cC_{\mathrm{dist}}(v_0, s_0) :\;
+              T_{s_0}(\alpha'; h) \ge \frac{\eta}{12} K\right\}, \\
+    T_{s_0}(\alpha'; h)
+    &:= \sum_{r' \in R_{s_0}} \Big(\widetilde{S}_{r', b_{r'}(\alpha')}^{U_{\mathrm{early}}}(h)
+        - \mu_{r', b_{r'}(\alpha')}^{U_{\mathrm{early}}}\Big).
+  \end{aligned}
+\end{equation}
+
+\emph{Step 3 (Deterministic overlap cap $m_w(\alpha') \le 2 a + 1$ and $Q$-tail Chernoff).}
+Fix $v_0 \in U_{\mathrm{late}}$, $s_0 \ni j_0$, and deterministic
+$\alpha' \in \cC_{\mathrm{dist}}(v_0, s_0)$. Put
+$\cU(\alpha') := \{(r', b_{r'}(\alpha'), z) \in U_{\mathrm{early}} : r' \in R_{s_0}\}$,
+$\mu_{\mathrm{tot}}(\alpha') := \sum_{r' \in R_{s_0}} \mu_{r', b_{r'}(\alpha')}^{U_{\mathrm{early}}} \le K\lambda_*$,
+and $m_w(\alpha') := |w \cap \cU(\alpha')|$.
+Under $Q_{v_0, V_{\le j}}$, the event $\{h_{v_0} = 1\} = \{H^{(v_0)} = 0, \Xi_{\delta_{v_0}, v_0}^{(s)} = 0\}$
+is independent of $(H^{(-v_0)}, \Xi_{\bdelta, U_{\mathrm{early}}}^{(s)})$ (as
+$v_0 \notin U_{\mathrm{early}}$), so conditional on $\{h_{v_0} = 1\}$,
+$Z(\alpha') := \sum_{r' \in R_{s_0}} \widetilde{S}_{r', b_{r'}(\alpha')}^{U_{\mathrm{early}}}(h)$
+is the exact compound-Poisson sum
+$Z(\alpha') = \sum_{u \in \cU(\alpha')} \Xi_{\delta_u, u}^{(s)} + \sum_{w : v_0 \notin w} m_w(\alpha') N_w$.
+For any shift-labeled word $w = (s'_0, c', \alpha'', z')$ with $v_0 \notin w$:
+\begin{itemize}
+  \item If $s'_0 = s_0$, then $(c', \alpha'') \neq (c, \alpha_0, \alpha')$
+    (else $w_{j_0} = v_0$), so $[\1 \mid M^{(s_0)}]\cdot(c' - c, \alpha'' - (\alpha_0, \alpha'))^T$
+    has at most $a$ zeros by Cauchy nonsingularity: $m_w(\alpha') \le a$.
+  \item If $s'_0 \neq s_0$, on $R_{s_0} \cap L_{s'_0}$, $x_{r'}(w) = c'$
+    matches the pairwise distinct values $b_{r'}(\alpha')$ at most once. On
+    $R_{s_0} \cap R_{s'_0}$, since $N \ge 2$ distinct values force
+    $(\alpha_0, \alpha') \neq \mathbf{0}$, the vector
+    $(c' - c, \alpha'', -(\alpha_0, \alpha')) \in \F_q^{2 a + 1}$ is nonzero;
+    by nonsingularity of every square submatrix of
+    $[\1 \mid M^{(s_0)} \mid M^{(s'_0)}]$, $b'_{r'}(w) = b_{r'}(\alpha')$ holds
+    at most $2 a$ times, giving $m_w(\alpha') \le 2 a + 1$ deterministically!
+\end{itemize}
+Let $\Lambda_k(\alpha') := \sum_{w : v_0 \notin w,\, m_w(\alpha') = k} \lambda_w$
+($1 \le k \le 2 a + 1$). For any $k$-subset $J \subset R_{s_0}$ and any shift
+$s'_0$, distinctness of $b_{r'}(\alpha')$ forces $|J \cap L_{s'_0}| \le 1$, so
+full rank of $[\1 \mid M^{(s'_0)}]$ gives
+$\Lambda_k(\alpha') \le \binom{N}{k} r q^{1 - k}$ for $2 \le k \le a + 1$ and
+$\Lambda_k(\alpha') \le \binom{N}{k} r q^{-a}$ for $a + 2 \le k \le 2 a + 1$.
+Put $\theta := \frac{\eta}{24\lambda_*} \in (0, 1/24)$ (using
+$e^\theta - 1 \le \theta + \theta^2$ and
+$\sum_{u \in \cU(\alpha')} \delta_u \frac{r}{q} + \Lambda_1(\alpha') \le \mu_{\mathrm{tot}}(\alpha') \le K\lambda_*$).
+Then $\sum_{k=2}^{a+1} \Lambda_k(\alpha') e^{k\theta} \le r q \sum_{k=2}^{a+1} (K e^\theta / q)^k \le 2 K^2 e^{2\theta} r / q \le 3/K$,
+and for $K \ge 25$, $\sum_{k=a+2}^{2a+1} \Lambda_k(\alpha') e^{k\theta} \le a \binom{K}{2a+1} r q^{-a} e^{(2a+1)/24} \le 1.60 K^{3/2}(2.56 K^{-3})^a \ll 1/K$.
+Markov's inequality cancels $\pm \theta\mu_{\mathrm{tot}}(\alpha')$ identically
+and yields
+\[
+  \Pr_{Q_{v_0, V_{\le j}}}\!\left(T_{s_0}(\alpha'; h) \ge \frac{\eta}{12} K \;\middle|\; h_{v_0} = 1\right)
+  \le \exp\!\left(-\theta\frac{\eta}{12} K + K\lambda_*\theta^2 + \frac{4}{K}\right)
+  = \exp\!\left(-\frac{\eta^2 K}{576\lambda_*} + \frac{4}{K}\right).
+\]
+Unioning over all $\le a q^{a-1}$ pairs $(s_0, \alpha')$
+($\log(a q^{a-1}) \le 5 K^{1/2}\log K \ll \frac{\eta^2 K}{576\lambda_*} \ge \frac{\eta^2}{1152} K^{\frac{1}{2} + \frac{3\eps}{4}}$
+for $K \ge K_0(\rho, \eps)$) gives
+\[
+  Q_{v_0, V_{\le j}}\!\big(E_{v_0}^{\mathrm{clean}}\big)
+  \le \exp\!\left(-\frac{\eta^2 K}{1200\lambda_*}\right)
+  \qquad (\forall v_0 \in U_{\mathrm{late}}).
+\]
+
+\emph{Step 4 (Pointwise lower bound on $P_{v_0, V_{\le j}}(E_{v_0}^{\mathrm{clean}})$).}
+Fix any $v_0 = (j_0, c, \alpha_0) \in U_{\mathrm{late}}$. Under $P_{v_0, V_{\le j}}$:
+(i)~$\{h_{v_0} = 1\}$ is independent of $(W_{v_0}, H^{(-v_0)}, \Xi_{\bdelta, U_{\mathrm{early}}}^{(s)})$
+and has probability $e^{-(1+\delta_{v_0})r/q} \ge e^{-\lambda_*/q} \ge 1 - 2 K^{-3.5}$;
+(ii)~$j_0 \in L_{s_0}$ has exact probability $a/K$, and conditional on this,
+$\alpha' \in \cC_{\mathrm{dist}}(v_0, s_0)$ holds with probability
+$\ge 1 - \binom{N}{2}/q \ge 1 - K^{-2}$;
+(iii)~conditional on $(v_0, s_0)$ with $j_0 \in L_{s_0}$, because $a - 1 \ge 3 \ge 2$
+free variables $\alpha_k$ ($k \in L_{s_0} \setminus \{j_0\}$) remain and every
+$2 \times 2$ submatrix of $M^{(s_0)}$ is nonsingular, together with independent
+uniform $z_{r'}$, the right vertices $((b_{r'}, z_{r'}))_{r' \in R_{s_0}}$ are
+\emph{exact pairwise independent} and uniform on $\F_q^2$. Setting
+$g_{r'} := q^{-2}|U_{\mathrm{early}} \cap V_{r'}|$, we have
+$\E[|W|_{R_{s_0}} \cap U_{\mathrm{early}}| \mid v_0, s_0] = \sum_{r' \in R_{s_0}} g_{r'} \ge \frac{\eta}{2} K - a \ge \frac{\eta}{3} K$
+and variance $\le K$, so Chebyshev gives $|W|_{R_{s_0}} \cap U_{\mathrm{early}}| \ge \frac{\eta}{6} K$
+with probability $\ge 1 - 36/(\eta^2 K)$;
+(iv)~conditional on $(W_{v_0}, h_{v_0} = 1)$ on that event, deleting $H^{(v_0)}$
+lowers the mean of $Z_{\mathrm{bg}}^{(-v_0)}(\alpha(W_{v_0}))$ by at most
+$N r/q \le K^{-2.5}$, and its variance is
+$\le K\lambda_* + \sum_{k=2}^{2a+1} k^2 \Lambda_k \le K\lambda_* + 1$, so
+Chebyshev gives $\Pr(T_{s_0}(\alpha(W_{v_0}); h) < \frac{\eta}{12} K \mid W_{v_0}, h_{v_0} = 1) \le \frac{600\lambda_*}{\eta^2 K} \to 0$.
+Hence $P_{v_0, V_{\le j}}(E_{v_0}^{\mathrm{clean}}) \ge \frac{a}{2 K}$ for every
+$v_0 \in U_{\mathrm{late}}$ ($K \ge K_0(\rho, \eps)$).
+
+\emph{Step 5 (Binary-DPI contradiction).}
+Using the elementary binary-KL bound
+$\dBern(p \| q) := p\log(p/q) + (1 - p)\log((1 - p)/(1 - q)) \ge p\log(p/q) - p$
+(increasing in $p \ge q$, since $(1 - p)\log(1 - p) + p \ge 0$), every
+$v_0 \in U_{\mathrm{late}}$ has $\delta_{v_0} \le \delta_*$ and
+$M_{v_0, V_{\le j}}(E_{v_0}^{\mathrm{clean}}) \ge \frac{a}{2 K(1 + \delta_*)} \gg \exp(-\frac{\eta^2 K}{1200\lambda_*}) \ge Q_{v_0, V_{\le j}}(E_{v_0}^{\mathrm{clean}})$.
+Summing over $U_{\mathrm{late}}$ ($\sum_{v \in U_{\mathrm{late}}} \pi_v \ge \frac{\eta}{3} K$)
+yields
+\begin{align*}
+  \OrdWu(\pi, \bdelta)
+  &\ge \sum_{v \in U_{\mathrm{late}}} \pi_v \frac{a}{2 K}
+       \left(\frac{\eta^2 K}{1200\lambda_*} - \log\frac{2 K(1 + \delta_*)}{a} - 1\right) \\
+  &\ge \frac{\eta a}{6}\cdot\frac{\eta^2 K}{2400\lambda_*}
+   \ge \frac{\eta^3}{30000} K^{1 + \frac{3\eps}{4}}
+   \gg K\log K.
+\end{align*}
+Since $\eps > 0$ was arbitrary, this proves~\eqref{eq:thm3-imposs} at $D_0 = 1$.
+By Proposition~\ref{prop:ordered-wu}(2), exact finite-$D_0$ invariance extends
+\eqref{eq:thm3-imposs} verbatim to all pool-respecting ordered partitions $\cB$
+at every finite $D_0 \ge 1$ and as $D_0 \to \infty$.
+\end{proof}
+
+% ============================================================================
+\section{Sharp \texorpdfstring{$\rho = 1/2$}{rho = 1/2} Phase Transition and Rate-\texorpdfstring{$1$}{1} Thinning (\texorpdfstring{Theorem~\ref{thm:phase}}{Theorem 4})}\label{sec:thm4}
+% ============================================================================
+
+\subsection{Asymmetric Cauchy Hypergraph \texorpdfstring{$\cF_{\mathrm{asym}}(K, a, q)$}{F\_asym(K, a, q)} and the \texorpdfstring{$\rho < 1/2$}{rho < 1/2} Barrier}\label{subsec:fasym}
+
+Fix integers $K \ge 4$, $1 \le a \le K - 1$, and any prime power $q \ge K + 1$.
+Choose $K + 1$ distinct elements $x_1, \dots, x_{K-a}, y_0, y_1, \dots, y_a \in \F_q$,
+and define the $(K - a) \times a$ row-scaled Cauchy matrix
+$M_{j, k} := (x_j - y_0)/(x_j - y_k) \in \F_q$ ($1 \le j \le K - a$, $1 \le k \le a$),
+so every square submatrix of $[\1 \mid M]$ is nonsingular over $\F_q$.
+Form the $K$-partite pool hypergraph $\cF_{\mathrm{asym}}(K, a, q)$ with $a$
+left parts $V_k^{\mathrm{L}} = \F_q^2$ ($1 \le k \le a$, pools $P_{k, (c, \alpha_k)}$)
+and $K - a$ right parts $V_j^{\mathrm{R}} = \F_q$ ($1 \le j \le K - a$, pools
+$U_{j, b_j}$), whose $q^{a + 1}$ equiprobable words are indexed by
+$(c, \alpha_1, \dots, \alpha_a) \in \F_q^{a + 1}$ via
+\begin{equation}\label{eq:fasym-words}
+  w(c, \alpha)
+  := \big(P_{1, (c, \alpha_1)}, \dots, P_{a, (c, \alpha_a)},\;
+          U_{1, b_1}, \dots, U_{K - a, b_{K - a}}\big),
+  \qquad
+  b_j := c + \sum_{k=1}^a M_{j, k}\alpha_k.
+\end{equation}
+At scale $m := q$ ($s = r q$, $r \ge 1$, optional finite blowups $D_L, D_R \ge 1$),
+we have $m\pi_v = q^{-1}$ on $V^{\mathrm{L}}$ and $m\pi_u = 1$ on $V^{\mathrm{R}}$
+(at pool level). Exactly as in Theorem~\ref{thm:impossibility}(1), nonsingularity
+of $[\1 \mid M]$ yields strict constant-$1$ spread~\textup{($\mathrm{S}_1$)}:
+$\max_{\emptyset \neq I} r_I^{(m)} = 1$.
+
+\begin{proposition}[Saturation, $\rho < 1/2$ Uniform-$\delta$ Blowup, and 2-Block Ordered Separation on $\cF_{\mathrm{asym}}$]\label{prop:fasym-basics}
+On $\cF_{\mathrm{asym}}(K, a, q)$ ($s = r q$, $r \ge 1$, arbitrary finite $D_L, D_R \ge 1$):
+\begin{enumerate}
+  \item For every prime power $q \ge K + 1$, every $r \ge 1$, and all finite
+    $D_L, D_R \ge 1$, $P_s - H(H_1^{(s)})/s \le (K - 1)\log(1 + 1/r) - 1 \le \frac{K - 1}{r} - 1 < K$
+    and $s^{-1}\TC(\widetilde{H}_1^{(s)}(\bdelta)) \le s^{-1}\TC(H_1^{(s)}) \le (K - 1)(1 + \log(1 + 1/r)) < 2 K$
+    for all $\bdelta \in [0, \infty)^{\cA}$.
+  \item \textup{(2-block ordered separation.)} For every $K \ge 10$,
+    $1 \le a \le K - 1$, $q \ge K + 1$, and $r \ge 1$, the 2-block ordering
+    $\cB := (V^{\mathrm{L}}, V^{\mathrm{R}})$ closes $\cF_{\mathrm{asym}}$
+    in four lines:
+    $\OrdWuEndpt((V^{\mathrm{L}}, V^{\mathrm{R}}), 24\log K) \le K\log(24\log K) + 2.60 K$.
+  \item \textup{($\rho < 1/2$ uniform-$\delta$ impossibility.)} At
+    $a = \lfloor K^{1/2}\rfloor$ and $q \ge \exp(3 K)$, for every fixed
+    $\rho \in [0, 1/2)$ ($r = K^\rho$),
+    $\inf_{\delta > 0} \WuRHS(\delta) \ge (\frac{1}{2} - \rho - o_K(1)) K\log K$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+1. Fix a canonical ordering of the $A_c \sim \Pois(r)$ hits in $V_1^{\mathrm{L}}$
+within each super-block $c \in \F_q$ (grouping identical hits at each vertex
+$v \in P_{c, 1}$), and let $S_{\mathrm{valid}}(h)$ be the set of multiset
+assignments of the $V_k^{\mathrm{L}}$-hits ($k = 2, \dots, a$) and
+$U_{j, b}$-hits ($j \in [K - a], b \in \F_q$) to those slots whose implied
+$(b_j)$ counts match $(R_{j, b})$. Each valid edge-count vector $(N_w)$
+consistent with $h$ is realized by exactly
+$\prod_{v \in V_1^{\mathrm{L}}} h_v! / \prod_w N_w!$ elements of
+$S_{\mathrm{valid}}(h)$. Because all $M := q^{a+1} D_L^a D_R^{K-a}$ edges share
+the identical Poisson rate $s/M$,
+$\Pr((N_w) \mid H_1^{(s)} = h) = (\prod_{v \in V_1^{\mathrm{L}}} h_v!) / (|S_{\mathrm{valid}}(h)|\prod_w N_w!)$,
+whence
+\[
+  H\big((N_w) \mid H_1^{(s)}\big)
+  = \E\big[\log |S_{\mathrm{valid}}(H_1^{(s)})|\big]
+    + \sum_w \E\big[\log(N_w!)\big]
+    - \sum_{v \in V_1^{\mathrm{L}}} \E\big[\log(H_{1, v}^{(s)}!)\big].
+\]
+Since $H((N_w)) = s(1 + \log(M/s)) + \sum_w \E[\log(N_w!)]$ and
+$P_s - \log(M/s) = -(K - 1)\log r$, the $\sum_w \E[\log(N_w!)]$ terms cancel
+identically in $s P_s - H(H_1^{(s)}) = s P_s - H((N_w)) + H((N_w) \mid H_1^{(s)})$.
+Bounding
+$|S_{\mathrm{valid}}(h)| \le (\prod_c \prod_{k=2}^a A_c! / \prod_{v \in P_{c, k}} h_v!)(\prod_{j, b} R_{j, b}! / \prod_{u \in U_{j, b}} h_u!)$
+cancels every vertex factorial $\sum_{v \in \cA} \E[\log(H_{1, v}^{(s)}!)]$
+identically against~\eqref{eq:gap-tc-exact}, yielding
+\[
+  \frac{1}{s}\TC\!\big(H_1^{(s)}\big)
+  \le K - 1 + (K - 1)\!\left(\frac{\E[\log(\Pois(r)!)]}{r} - \log r\right).
+\]
+Since $\log(k!) \le k\log k$ for all $k \ge 0$, Poisson size-biasing and Jensen
+give $\E[\log(\Pois(r)!)] \le r\,\E[\log(\Pois(r) + 1)] \le r\log(r + 1)$, so
+for all $q \ge K + 1$, $r \ge 1$, and finite $D_L, D_R \ge 1$,
+\[
+  P_s - \frac{H(H_1^{(s)})}{s}
+  \le \frac{1}{s}\TC\!\big(H_1^{(s)}\big) - K
+  \le (K - 1)\log\!\left(1 + \frac{1}{r}\right) - 1
+  \le \frac{K - 1}{r} - 1 < K,
+\]
+and Lemma~\ref{lem:divergences}(3) gives
+$s^{-1}\TC(\widetilde{H}_1^{(s)}(\bdelta)) \le s^{-1}\TC(H_1^{(s)}) \le (K - 1)(1 + \log(1 + 1/r)) < (1 + \log 2) K < 2 K$.
+
+2. Apply Proposition~\ref{prop:ordered-wu} with $B_1 = V^{\mathrm{L}}$,
+$B_2 = V^{\mathrm{R}}$, and $\delta = 24\log K$: restricted to $V^{\mathrm{L}}$,
+$W \cap V^{\mathrm{L}}$ consists of $q$ disjoint $q$-blown-up symmetric
+$a$-partite boxes of pool rate $\mu = r \ge 1$, so Lemma~\ref{lem:retained-hi}
+gives $I_{f_\delta} < 2.60$ on every $v \in V^{\mathrm{L}}$; on $B_{\le 2} = \cA$,
+every $u \in V^{\mathrm{R}}$ has pool rate $\mu_u = r \ge 1$, so
+Lemma~\ref{lem:retained-hi} again gives $I_{f_\delta} < 2.60$. Summing yields
+$\le K\log(24\log K) + 2.60 K$.
+
+3. Put $\lambda := (1 + \delta) r$, $N := K - a$,
+$L_{\max} := \max(2.5\lambda, 4\log(10 K))$, and for $v_0 = P_{1, (c, \alpha_1)}$
+define the event
+$E := \{\max_{2 \le k \le a} |A_k(h)| \le L_{\max}\} \cap \{\exists \alpha' \in \prod_{k=2}^a A_k(h) : \sum_{j=1}^N h_{U_{j, b_j(\alpha')}} \ge N\lambda + 0.8 N\}$,
+where $A_k(h) := \{\alpha' : h_{P_{k, (c, \alpha')}} \ge 1\}$. Whenever
+$N \ge 250\lambda$ and
+$E_{\mathrm{gap}} := \frac{0.32 N}{\lambda + 0.3} - (a - 1)\log L_{\max} \ge 10 + 2\log(1 + \delta)$,
+Poisson Chernoff and Chebyshev give $P_{v_0}(E) > 4/5$, while conditioning on
+$X_{L \setminus \{1\}}$ (leaving coordinate $1$ unobserved in $H^{(c)}$) and
+applying Poisson Chernoff plus a union bound over $\le L_{\max}^{a-1}$
+candidates give $Q_{v_0}(E) \le 2 e^{-E_{\mathrm{gap}}}$ (for $q \ge \exp(3 K)$).
+Binary DPI gives
+$\WuRHS(\delta) \ge \frac{4}{5} a(E_{\mathrm{gap}} - \log(3(1 + \delta)) - 1)$.
+At $a = \lfloor K^{1/2}\rfloor$ and any $\eps \in (0, \frac{1}{2} - \rho)$,
+either $1 + \delta \ge K^{1/2 - \rho - \eps}$ (so $K\log(1 + \delta) \ge (\frac{1}{2} - \rho - \eps) K\log K$)
+or $\lambda < K^{1/2 - \eps}$ (so $E_{\mathrm{gap}} = \Omega(K^{1/2 + \eps})$
+and $\WuRHS(\delta) = \Omega(K^{1 + \eps}) \gg K\log K$).
+\end{proof}
+
+\subsection{Multinomial-Fourier-MDS and Charlier Overlap Lemmas}\label{subsec:mult-fourier}
+
+\begin{lemma}[Multinomial-Batch Fourier Kernel, Cauchy Singleton Bound, and Multi-Draw Identity]\label{lem:mult-fourier}
+Fix a prime power $q \ge 3$, integers $m \ge 1$, $a \ge 1$, $K - a \ge 1$, a
+$(K - a) \times a$ matrix $M$ over $\F_q$ whose every square submatrix is
+nonsingular, slice counts $n'_1, \dots, n'_a \ge m$, and right-batch sizes
+$n_1, \dots, n_{K-a} \ge 1$. Let $\chi : \F_q \to \C^\times$ be a nontrivial
+additive character.
+\begin{enumerate}
+  \item \textup{(Exact Multinomial-Batch Fourier kernel.)}
+    For $Y \sim \Mult(n + 1, \Unif(\F_q))$ and any $x, y \in \F_q$,
+    \begin{equation}\label{eq:mult-kern}
+      \begin{aligned}
+        \frac{q^2}{(n + 1)^2}\,\E_Y[Y_x Y_y]
+        &= 1 - \frac{1}{n + 1} + \frac{q}{n + 1}\1\{x = y\}
+         = \sum_{t \in \F_q} w_n(t)\,\chi\big(t(x - y)\big), \\
+        w_n(0) &= 1, \qquad w_n(t) = \frac{1}{n + 1} \quad (t \neq 0).
+      \end{aligned}
+    \end{equation}
+  \item \textup{(Cauchy MDS Singleton bound.)}
+    For every nonzero $\bt \in \F_q^{K-a} \setminus \{\mathbf{0}\}$ of Hamming
+    weight $w := |\bt| \ge 1$, putting $h := |\bt M| \in \{0, \dots, a\}$, we
+    have $w + h \ge a + 1$, and for any fixed support $S \subset [K - a]$
+    ($|S| = w$) and zero-set $Z \subset [a]$ ($|Z| = a - h$), at most
+    $q^{w + h - a}$ vectors $\bt$ supported on $S$ satisfy $(\bt M)|_Z = \mathbf{0}$.
+  \item \textup{(Multi-Draw Multinomial-Fourier-MDS identity and factorization.)}
+    Draw independent tuples $A'_k = (z_{k, 1}, \dots, z_{k, n'_k}) \sim \Unif(\F_q^{n'_k})$
+    across $k \in [a]$. Conditional on $A'$, sample
+    $\widetilde{\alpha}^{(1)}, \dots, \widetilde{\alpha}^{(m)}$ uniformly
+    without replacement from $A'_1 \times \dots \times A'_a$ (for $Q_m$; or fix
+    $\widetilde{\alpha}^{(1)}_1 = \alpha_1$ and draw
+    $\widetilde{\alpha}^{(2..m)}_1$ without replacement from $A'_1$ for $P_m$),
+    and let $M_{n_j}^{(i)} \sim \Mult(n_j, \Unif(\F_q))$ be independent across
+    $i \in [m], j \in [K - a]$. Setting
+    $R_{\mathrm{batch}} := \bigotimes_{i=1}^m \bigotimes_{j=1}^{K-a} \Mult(n_j + 1, \Unif(\F_q))$,
+    \begin{equation}\label{eq:mult-mds-exact}
+      \begin{aligned}
+        &\E_{A'}\!\Big[\chi^2\!\Big(\big(\1_{b_j(\widetilde{\alpha}^{(i)})} + M_{n_j}^{(i)}\big)_{i, j}
+          \,\Big\|\, R_{\mathrm{batch}}\Big)\Big] + 1 \\
+        &\qquad = \sum_{T \in \F_q^{m \times (K-a)}}
+          \left(\prod_{i=1}^m \prod_{j=1}^{K-a} w_{n_j}(T_{i, j})\right)
+          \prod_{k=1}^a \frac{\prod_{v \in \F_q \setminus \{0\}} m_v(\bu_k^{\mathrm{eff}}(T))!}{(n'_k)_{h(\bu_k^{\mathrm{eff}}(T))}},
+      \end{aligned}
+    \end{equation}
+    where $\bu_k^{\mathrm{eff}}(T) := (T M)_{\cdot, k} \in \F_q^m$ under $Q_m$,
+    and $\bu_1^{\mathrm{eff}}(T) := (T M)_{2..m, 1} \in \F_q^{m-1}$ under $P_m$.
+    Moreover, with $n'_{\min} := \min_k n'_k$, $n_{\min} := \min_j n_j$, and
+    $E_{\mathrm{row}} := (1 + \frac{q}{n_{\min} + 1})^{K - a}(\frac{m}{n'_{\min}} + \frac{1}{q})^a$,
+    \begin{equation}\label{eq:mult-mds-row}
+      \begin{aligned}
+        \E_{A'}\!\big[\chi^2(Q_m^{\mathrm{batch}} \| R_{\mathrm{batch}})\big]
+        &\le (1 + E_{\mathrm{row}})^m - 1, \\
+        \E_{A'}\!\big[\chi^2(P_m^{\mathrm{batch}} \| R_{\mathrm{batch}})\big]
+        &\le \left(1 + \frac{n'_{\min}}{m} E_{\mathrm{row}}\right)(1 + E_{\mathrm{row}})^{m - 1} - 1.
+      \end{aligned}
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+1. For $Y \sim \Mult(n + 1, 1/q)$, $\E[Y_x^2] = (n + 1)/q + (n + 1)n/q^2$ and
+$\E[Y_x Y_y] = (n + 1)n/q^2$ ($x \neq y$); substituting
+$\1\{x = y\} = q^{-1}\sum_{t \in \F_q} \chi(t(x - y))$ proves~\eqref{eq:mult-kern}.
+
+2. If $\bt_S \neq \mathbf{0}$ satisfies $\bt_S M_{S, Z} = \mathbf{0}$, then
+$M_{S, Z}$ cannot have full row rank $w$. Since every square submatrix of $M$
+is nonsingular, $\operatorname{rank}(M_{S, Z}) = \min(w, a - h) < w$, forcing
+$a - h < w$, i.e.\ $w + h \ge a + 1$, with nullspace dimension $w - (a - h) = w + h - a$.
+
+3. Since $\Pr(\1_x + M_{n_j} = y)/\Pr(M_{n_j + 1} = y) = q y_x / (n_j + 1)$,
+computing the $R_{\mathrm{batch}}$-expectation
+\[
+  \E_{R_{\mathrm{batch}}}\!\left[\prod_{i=1}^m \prod_{j=1}^{K-a}
+    \frac{q^2 Y_{i, j, b_j(\widetilde{\alpha}^{(i)})} Y_{i, j, b_j(\widetilde{\beta}^{(i)})}}{(n_j + 1)^2}\right]
+\]
+via~\eqref{eq:mult-kern}, expanding over $T \in \F_q^{m \times (K-a)}$, rewriting
+\[
+  \sum_{i=1}^m \sum_{j=1}^{K-a} T_{i, j}\big(b_j(\widetilde{\alpha}^{(i)}) - b_j(\widetilde{\beta}^{(i)})\big)
+  = \sum_{k=1}^a \sum_{i=1}^m (T M)_{i, k}\big(\widetilde{\alpha}^{(i)}_k - \widetilde{\beta}^{(i)}_k\big)
+\]
+(cancelling $c$ identically), and averaging over $(A'_k, \widetilde{\alpha}_k, \widetilde{\beta}_k)$
+independently across $k \in [a]$ via the exact matching count of
+Lemma~\ref{lem:pc-toolkit}(3) proves~\eqref{eq:mult-mds-exact}.
+For~\eqref{eq:mult-mds-row}, using $\prod_{v \neq 0} m_v! \le h!$ and
+$h!/(n'_k)_h \le (h/n'_k)^h \le (m/n'_{\min})^h$ factors across the $m$ rows of
+$T$: $\prod_{k=1}^a (m/n'_{\min})^{h_k} = \prod_{i=1}^m (m/n'_{\min})^{|\bt_i M|}$
+(with at most one extra factor $n'_{\min}/m$ on row $i = 1$ under $P_m$). By
+Part~2, each nonzero row $\bt_i \neq \mathbf{0}$ sums to at most
+\begin{align*}
+  &\sum_{w=1}^{K-a}\sum_{\substack{h=0 \\ w + h \ge a + 1}}^a
+   \binom{K-a}{w}\binom{a}{h} q^{w + h - a}(n_{\min} + 1)^{-w}\left(\frac{m}{n'_{\min}}\right)^h \\
+  &\qquad \le \left(1 + \frac{q}{n_{\min} + 1}\right)^{K-a}\!\left(\frac{m}{n'_{\min}} + \frac{1}{q}\right)^a
+   = E_{\mathrm{row}},
+\end{align*}
+and summing over $T = (\bt_1, \dots, \bt_m)$ (with $T = \mathbf{0}$ giving $1$)
+yields~\eqref{eq:mult-mds-row}.
+\end{proof}
+
+\begin{lemma}[Charlier Falling-Factorial Second Moment and Large-$q$ Overlap Bound]\label{lem:charlier}
+For every $\lambda > 0$ and integers $u, v \ge 0$, $B \sim \Pois(\lambda)$ satisfies
+\begin{equation}\label{eq:charlier}
+  \E_B\!\left[\frac{(B)_u (B)_v}{\lambda^{u + v}}\right]
+  = \sum_{c = 0}^{\min(u, v)} \binom{u}{c}\binom{v}{c}\frac{c!}{\lambda^c}
+  \le \left(1 + \frac{\max(u, v)}{\lambda}\right)^{\min(u, v)}.
+\end{equation}
+Consequently, on $\cF_{\mathrm{asym}}(K, a, q)$ with unconditioned right
+monomers $B_R \sim \Pois(\delta r)^{\otimes ((K - a) q)}$, given left slice
+counts $n'_k \ge \frac{1}{2}\delta r - 1$ and $1 \le m \le \frac{1}{4}\delta r$
+(with $\delta r \ge 8$, so $n'_k - (s - 1) \ge \frac{1}{4}\delta r$ for $1 \le s \le m$),
+averaging over iid uniform residue labels $X$ gives, for both $Q_m$ and $P_m$,
+\begin{equation}\label{eq:charlier-chi2}
+  \E_X\!\Big[\chi^2\!\big(U_m + B_R \mid X \,\|\, B_R\big)\Big]
+  \le \frac{\delta r}{4}\sum_{s=1}^m \left[m^2\left(\frac{4}{\delta r}\right)^a
+      \left(1 + \frac{1}{\delta r}\right)^{K - a}\right]^s
+      + \frac{2 m^2 K}{q}\left(1 + \frac{m}{\delta r}\right)^{m K}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding $(B)_u (B)_v$ in falling factorials via the exact identity
+\[
+  (B)_u (B)_v
+  = \sum_{c=0}^{\min(u, v)} \binom{u}{c}\binom{v}{c} c!\,(B)_{u + v - c}
+\]
+and taking $\E_B[(B)_d] = \lambda^d$ gives the equality in~\eqref{eq:charlier};
+$\binom{\max(u, v)}{c} c! \le \max(u, v)^c$ yields the upper bound.
+For~\eqref{eq:charlier-chi2}, let $\balpha = (\alpha^{(1)}, \dots, \alpha^{(m)})$
+and $\bbeta = (\beta^{(1)}, \dots, \beta^{(m)})$ be two independent uniform
+without-replacement $m$-matchings from $A'_1 \times \dots \times A'_a$. By
+\eqref{eq:charlier}, deterministically
+$\E_{B_R}[\Lambda_{\balpha}\Lambda_{\bbeta}] \le (1 + m/(\delta r))^{m(K-a)}$
+(since $\sum_{j, b} U_{\balpha, j, b} = m(K - a)$ and every entry is $\le m$).
+Let $s := |\{i \in [m] : \alpha^{(i)} \in \{\beta^{(1)}, \dots, \beta^{(m)}\}\}|$.
+Outside the collision event $E_{\mathrm{coll}}$ that two distinct tuples among
+$\{\balpha, \bbeta\}$ collide on some right coordinate $j \in [K - a]$
+(probability $\le \binom{2 m}{2}(K - a)/q \le 2 m^2 K / q$), the $s$ exact
+matches contribute $(1 + 1/(\delta r))^{(K - a) s}$ and all other pools
+contribute $1$. Finally,
+\[
+  \Pr(\text{overlap} \ge s)
+  \le \binom{m}{s}(m)_s \prod_{k=1}^a (n'_k)_s^{-1}
+  \le \left(m^2 \left(\frac{4}{\delta r}\right)^a\right)^s
+\]
+under $Q_m$, while with coordinate $1$ fixed on draw $1$ under $P_m$,
+$\Pr(\text{overlap} \ge s) \le \frac{\delta r}{4}(m^2 (4/(\delta r))^a)^s$.
+Combining these yields~\eqref{eq:charlier-chi2}.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:phase}}{Theorem 4}}\label{subsec:thm4-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:phase}]
+In both parts, whenever $r \ge K$, Theorem~\ref{thm:saturation}(e) immediately
+yields the bound $\WuEndpt(384\log K) \le K\log(384\log K) + K$. Assume
+henceforth that $1 \le r < K$ and set $\delta := 384\log K$. Every right vertex
+$u \in V^{\mathrm{R}}$ has pool rate $\mu_u = r \ge 1$ ($\delta\mu_u \ge 384\log K > 21\log K$),
+so Lemma~\ref{lem:retained-hi} gives $I_{f_\delta}(\nu_u^{(s)} \| \mu^{(s)}) < 2.60$,
+contributing $< 2.60(K - a)$. It remains to bound
+$I_{f_\delta}(\nu_{v_0}^{(s)} \| \mu^{(s)})$ for a left vertex
+$v_0 = P_{k_0, (c, \alpha_0)}$ ($k_0 \in [a]$).
+
+\emph{Proof of Part~(a) (balanced and linear-fraction $a \ge K/2, K/4, K/8$).}
+Define
+\begin{align*}
+  b_0 &:= \max(\lfloor 12 r \rfloor, \lfloor 12\log K \rfloor),
+  \qquad a_{\max} := 2 b_0 \le 24\max(r, \log K) \le \frac{1}{16}\delta r, \\
+  q_{\mathrm{thr}}(K, r) &:= K^4 a_{\max}^2 \left(1 + \frac{a_{\max}}{\delta r}\right)^{a_{\max} K} e^K.
+\end{align*}
+Drop $H^{(-c)}$ via DPI (retaining $H^{(c)} + B_L + B_R$).
+\begin{itemize}
+  \item \emph{Large-$q$ regime ($q \ge q_{\mathrm{thr}}(K, r)$):}
+    Apply~\eqref{eq:ifd-chain} to $X := L_c$ (giving
+    $I_{f_\delta}(X_P \| X_Q) \le 2.51 + O(K^{-2})$ by Lemma~\ref{lem:retained-hi})
+    and $Y := R$ ($U_P + B_R$ vs.\ $U_Q + B_R$). Put
+    $\cG := \{A_P \le a_{\max},\; \frac{1}{2}\delta r \le S_{c, k} \le 4\delta r\ \forall k \in [a],\; q_{\mathrm{big}}(X_P) \le \frac{1}{2}\}$.
+    Since $b_0 - 1 \ge 11.5\max(r, \log K)$ for all $K \ge 64, r \ge 1$,
+    $(e r / (b_0 - 1))^{b_0 - 1} \le e^{-16.5\max(r, \log K)}$, so~\eqref{eq:post-mono},
+    \eqref{eq:exact-qa1}, and Poisson Chernoff give
+    $\Pr(\cG^c) \le 6 r e^{-r - 16.5\max(r, \log K)}$. On $\cG^c$,
+    Lemma~\ref{lem:decouple-chain}(2)--(3) and retaining $A_Q = 0$ give the
+    $q$-free bound $D_{\KL} \le A_P^2(K - a)/(\delta r) + r + n'_{\min}\sum_k n'_k/(\delta r)$,
+    whose $L^2$ norm is $O(K\delta r)$, so Cauchy--Schwarz contributes $o_K(1)$.
+    On $\cG$, applying~\eqref{eq:kl-sandwich} with reference $R = \mathcal{L}(B_R)$
+    and Lemma~\ref{lem:charlier} (noting $a \ge K/8 \ge \lceil \frac{3 K}{\delta r\log(\delta r/4)}\rceil + 8$
+    for all $(a, K)$ in Part~(a)) bounds the main geometric sum in~\eqref{eq:charlier-chi2}
+    by $2(4/(\delta r))^5 e^{-2 K/(\delta r)}$ and the $1/q$ tail by $2 K^{-3} e^{-K}$,
+    yielding $\Delta_{\mathrm{cond}} \le \log 4 + o_K(1)$ and
+    $I_{f_\delta} \le 2.51 + \log 4 + \sqrt{\frac{1}{2}\log 4} + o_K(1) < 5$.
+  \item \emph{Small and intermediate $q$ ($K + 1 \le q < q_{\mathrm{thr}}(K, r)$):}
+    Apply~\eqref{eq:ifd-chain} to
+    $X_{\mathrm{aug}} := (L_c, S_1^{\mathrm{R}}, \dots, S_{K-a}^{\mathrm{R}})$
+    (a finite blowup of a symmetric $K$-box with $\delta_L = \delta$,
+    $\delta_R = \delta q \ge \delta$, so Lemma~\ref{lem:retained-hi} gives
+    $I_{f_\delta}(X_{\mathrm{aug}, P} \| X_{\mathrm{aug}, Q}) \le 2.51 + O(K^{-2})$)
+    and $Y := (Y_1^{\mathrm{R}}, \dots, Y_{K-a}^{\mathrm{R}})$. Define
+    $\cG_{\mathrm{aug}} := \{A_P \le a_{\max},\; \frac{1}{2}\delta r \le S_{c, k} \le 4\delta r,\; \frac{1}{2}\delta r q \le S_j^{\mathrm{R}} \le 4\delta r q,\; q_{\mathrm{big}}(X_{\mathrm{aug}, P}) \le \frac{1}{2}\}$,
+    which satisfies the identical tail bound
+    $\Pr(\cG_{\mathrm{aug}}^c) \le 6 r e^{-r - 16.5\max(r, \log K)}$.
+    On $\cG_{\mathrm{aug}}^c$, retaining $A_Q = 0$ ($R_{S^{\mathrm{R}}} = \bigotimes_{j=1}^{K-a} \Mult(S_j^{\mathrm{R}}, 1/q)$)
+    gives $D_{\KL} \le \log(1/p_0(X_{\mathrm{aug}})) + (K - a) A_P \log q$; since
+    $\log q < \log q_{\mathrm{thr}}(K, r) = O(K^2)$, Cauchy--Schwarz with
+    $\sqrt{\Pr(\cG_{\mathrm{aug}}^c)} \le \sqrt{6 r} e^{-r/2} K^{-8.25}$
+    contributes $O(K^{-4.25}) = o_K(1)$.
+    On $\cG_{\mathrm{aug}}$, condition on the counts $(A_P = m, \mathbf{n}', \bS^{\mathrm{R}})$
+    (independent of the iid uniform residue labels $A'_1, \dots, A'_a$), drop
+    $\{A_Q > a_{\max}\}$ ($\le \log 2$), and apply~\eqref{eq:kl-sandwich} with
+    $R_{S^{\mathrm{R}}}$. For each $1 \le m' \le a_{\max}$ and $j \in [K - a]$,
+    $n_j := S_j^{\mathrm{R}} - m' \ge \frac{3}{8}\delta r q$; partitioning
+    the $n_j$ monomer draws into $m'$ batches of size
+    $n_{j, 1} := \lfloor n_j / m' \rfloor$ plus a remainder dropped by DPI
+    gives $n_{j, 1} + 1 \ge \frac{3\delta r q}{8 m'}$, while
+    $n'_k \ge \frac{1}{2}\delta r - 1 \ge \frac{3}{8}\delta r$ (since
+    $\frac{1}{8}\delta r = 48 r\log K > 199 \ge 1$). Putting
+    $\alpha(K, r) := \frac{8 a_{\max}}{3\delta r} = \frac{16\max(\lfloor 12 r\rfloor, \lfloor 12\log K\rfloor)}{1152 r\log K} \le \frac{1}{6}$,
+    Lemma~\ref{lem:mult-fourier} eq.~\eqref{eq:mult-mds-row} therefore yields
+    \[
+      E_{\mathrm{row}}
+      \le \big(1 + \alpha(K, r)\big)^{K - a}
+          \left(\alpha(K, r) + \frac{1}{K + 1}\right)^a.
+    \]
+    For $1 \le r \le \log K$, $\alpha(K, r) \le 1/(6 r)$ decreases as $1/r$
+    (with $a \ge 32$ dominating the $r^{3/2}$ prefactor in
+    $\log(1/p_0)\sqrt{\delta r}$), so the worst case is $r = 1$: at
+    $(K, a) = (64, 32)$, $\alpha(64, 1) \approx 0.1636$ gives KL-sandwich error
+    $\le 3.11 \times 10^{-4}$ (and $< 10^{-10}$ for $(a \ge K/4, K \ge 256)$
+    and $(a \ge K/8, K \ge 1024)$). For $\log K < r < K$,
+    $\alpha(K, r) \le \frac{1}{6\log K} < 0.041$, so $E_{\mathrm{row}} \le e^{-1.4 K}$
+    (for $a \ge K/2$) and the KL-sandwich error is $< 2 \times 10^{-10}$ across
+    all three regimes. Thus total KL-sandwich error is
+    $< 3.2 \times 10^{-4} + o_K(1)$ for every $1 \le r < K$, giving
+    $\Delta_{\mathrm{cond}} \le \log 4 + o_K(1)$ and $I_{f_\delta} < 5 + o_K(1)$.
+\end{itemize}
+Summing left and right parts yields
+$\WuEndpt(384\log K) \le K\log(384\log K) + 6 K + o_K(K)$.
+
+\emph{Proof of Part~(b) (rate-$1$ Poisson thinning across all $1 \le a \le K - 1$).}
+Assume $\max(1, K^{1/2}/\log K) \le r < K$ and define
+\[
+  a_{\mathrm{split}}
+  := \left\lceil \frac{\frac{K}{6 r} + 20\log K}{\log(3.2 r)} \right\rceil.
+\]
+We partition all $(a, q, r)$ into three exhaustive cases with zero gaps:
+\begin{itemize}
+  \item \emph{Case 1 ($q \le 8 r$, any $1 \le a \le K - 1$):}
+    Every left vertex has $\mu_{v_0} = r/q \ge 1/8$, so
+    $\delta\mu_{v_0} \ge 48\log K > 21\log K$. Lemma~\ref{lem:retained-hi}
+    gives $I_{f_\delta} < 2.60$ on every left vertex as well, totaling $< 2.60 K$.
+  \item \emph{Case 2 ($a < a_{\mathrm{split}}$, any $q > 8 r$):}
+    By Proposition~\ref{prop:wu-chain}, every spread vertex satisfies the
+    universal single-vertex bound $I_{f_\delta}(\nu_{v_0} \| \mu) \le \frac{e}{\delta} + \frac{K - 1}{\delta r}$,
+    so for all $K \ge 64$ and $r \ge \max(1, K^{1/2}/\log K)$,
+    \[
+      a \cdot I_{f_\delta}(\nu_{v_0}^{(s)} \| \mu^{(s)})
+      \le (a_{\mathrm{split}} - 1)\!\left(\frac{e}{\delta} + \frac{K - 1}{\delta r}\right)
+      < 0.017\, K.
+    \]
+  \item \emph{Case 3 ($a \ge a_{\mathrm{split}}$ and $q > 8 r$):}
+    Note $a_{\mathrm{split}} \ge \lceil 20\log K / \log(3.2 K) \rceil \ge 15$
+    for all $K \ge 64, 1 \le r < K$, so $a - 1 \ge 14$. Independently thin
+    $H^{(c)}$ ($A_c \sim \Pois(r)$) with retention probability $1/r$ into
+    $H^{(c)} = H^{(c, 1)} + H^{(c, \mathrm{rest})}$ ($A_{c, 1} := |H^{(c, 1)}| \sim \Pois(1)$),
+    and drop \emph{both} the independent process $H^{(c, \mathrm{rest})} + H^{(-c)}$
+    \emph{and} coordinate $k_0$ ($L_{c, k_0}$) via $f$-divergence DPI! This
+    retains $Z_{\setminus k_0}^{\mathrm{thin}} := H^{(c, 1)} + B_L + B_R$ on
+    $(L_{c, \setminus \{k_0\}}, R)$ with $A_{c, 1} \sim \Pois(1)$ and full
+    monomer rates $\delta r$ on each left part $k \neq k_0$ and $\delta r q$ on
+    each right part. Set $b_0 := \lfloor 12\log K \rfloor$,
+    $a_{\max} := 2 b_0 \le 24\log K$ (independent of $r$, so
+    $m' / (\delta r) \le 1/(16 r)$ for all $m' \le a_{\max}$), and
+    $\log q_{\mathrm{thr}}^{\mathrm{thin}} := 12\log K + 4\log(\delta r) + a_{\max} K\log(1 + a_{\max}/(\delta r))$.
+    \begin{itemize}
+      \item \emph{Subcase 3a ($8 r < q < q_{\mathrm{thr}}^{\mathrm{thin}}$):}
+        Apply~\eqref{eq:ifd-chain} to
+        $X_{\mathrm{aug}}^{\setminus k_0} := (L_{c, \setminus \{k_0\}}, S_1^{\mathrm{R}}, \dots, S_{K-a}^{\mathrm{R}})$
+        and $Y := (Y_1^{\mathrm{R}}, \dots, Y_{K-a}^{\mathrm{R}})$. Because
+        $\1_{W_{v_0} \setminus \{v_0\}}$ increments all $K - 1$ coordinates of
+        $X_{\mathrm{aug}}^{\setminus k_0}$, $X_{\mathrm{aug}, P}^{\setminus k_0}$
+        is \emph{identically} the $A_{c, 1} \mapsto A_{c, 1} + 1$ shift of
+        $X_{\mathrm{aug}, Q}^{\setminus k_0}$. Exact Campbell--Mecke gives
+        the likelihood ratio
+        $U(X_{\mathrm{aug}}^{\setminus k_0}) := \frac{dP}{dQ}(X_{\mathrm{aug}}^{\setminus k_0}) = \E[A_{c, 1} \mid X_{\mathrm{aug}}^{\setminus k_0}]$,
+        so Jensen on $t \mapsto t^2$ yields in two lines
+        \begin{equation}\label{eq:rate1-cm}
+          \E_{X_Q}\!\big[U(X_{\mathrm{aug}}^{\setminus k_0})^2\big]
+          = \E\!\Big[\big(\E[A_{c, 1} \mid X_{\mathrm{aug}}^{\setminus k_0}]\big)^2\Big]
+          \le \E\!\big[A_{c, 1}^2\big] = 2,
+        \end{equation}
+        giving $I_{f_\delta}(X_{\mathrm{aug}, P}^{\setminus k_0} \| X_{\mathrm{aug}, Q}^{\setminus k_0}) \le \log(1 + 2/\delta) < 2/\delta$
+        and $\E_{X_P}[q_{\mathrm{big}}] = \E_{X_Q}[U\cdot q_{\mathrm{big}}] \le \sqrt{2 \Pr(A_{c, 1} > a_{\max})} \le \sqrt{2 / (a_{\max} + 1)!}$.
+        Defining $\cG_{\mathrm{aug}} := \{A_P \le a_{\max},\; \frac{1}{2}\delta r \le S_{c, k} \le 4\delta r\ (\forall k \neq k_0),\; \frac{1}{2}\delta r q \le S_j^{\mathrm{R}} \le 4\delta r q,\; q_{\mathrm{big}} \le \frac{1}{2}\}$,
+        Poisson Chernoff and Markov yield
+        $\Pr(\cG_{\mathrm{aug}}^c) \le 4 K e^{-\delta r / 8} + 3\sqrt{2/(a_{\max} + 1)!}$,
+        so Cauchy--Schwarz on $\cG_{\mathrm{aug}}^c$ contributes $< 10^{-22}$.
+        On $\cG_{\mathrm{aug}}$, since coordinate $k_0$ was dropped,
+        $\alpha_{k_0}^{(1)} = \alpha_0$ is fixed under $P_m$ while all
+        remaining $\alpha_{k_0}^{(i)}$ are unobserved iid $\Unif(\F_q)$,
+        replacing the $k = k_0$ factor in~\eqref{eq:mult-mds-exact} by
+        $\1\{(T M)_{\cdot, k_0} = \mathbf{0}\}$ under $Q_m$ and
+        $\1\{(T M)_{2..m, k_0} = \mathbf{0}\}$ under $P_m$ (pointwise $\le$
+        the factor in~\eqref{eq:mult-mds-row}). With $n'_k \ge \frac{3}{8}\delta r$
+        and $q > 8 r$,
+        \begin{align*}
+          E_{\mathrm{row}}
+          &\le \left(1 + \frac{8 a_{\max}}{3\delta r}\right)^{K - a}
+               \left(\frac{8 a_{\max}}{3\delta r} + \frac{1}{q}\right)^a \\
+          &\le \left(1 + \frac{1}{6 r}\right)^{K - a} \left(\frac{7}{24 r}\right)^a
+           \le e^{K/(6 r) - a\log(3.2 r)}
+           \le K^{-20},
+        \end{align*}
+        making the KL-sandwich error $< 2 \times 10^{-8}$ for all $K \ge 64$ and
+        $r < K$.
+      \item \emph{Subcase 3b ($q \ge q_{\mathrm{thr}}^{\mathrm{thin}}$):}
+        Apply~\eqref{eq:ifd-chain} to $X := L_{c, \setminus \{k_0\}}$ and
+        $Y := R$ (unconditioned Poisson $B_R$). Since $a - 1 \ge 14$ and
+        $\1_{W_{v_0} \setminus \{v_0\}}$ increments all $a - 1$ coordinates of
+        $X$, the exact same two-line Campbell--Mecke bound~\eqref{eq:rate1-cm}
+        gives $I_{f_\delta}(X_P \| X_Q) \le \log(1 + 2/\delta)$ and
+        $\Pr(\cG^c) \le 4 K e^{-\delta r / 8} + 3\sqrt{2/(a_{\max} + 1)!}$.
+        On $\cG^c$, the $q$-free bound
+        $D_{\KL} \le A_P^2(K - a)/(\delta r) + 1 + n'_{\min}\sum_{k \neq k_0} n'_k/(\delta r)$
+        has $L^2$ norm $\le 7 K\delta r$, contributing $< 10^{-22}$ for
+        arbitrarily large $q$. On $\cG$, unobserved uniform $\alpha_{k_0}^{(i)}$
+        gives $q^{-s} \le (4/(\delta r))^s$ under $Q_m$ and
+        $q^{-(s-1)} \le (4/(\delta r))^{s-1}$ under $P_m$, so Lemma~\ref{lem:charlier}
+        eq.~\eqref{eq:charlier-chi2} yields both main geometric sum and $1/q$
+        tail error $< 2\times 10^{-9}$ for all $K \ge 64$.
+    \end{itemize}
+    Thus in Case~3, $\Delta_{\mathrm{cond}} \le \log 4 + o_K(1)$ and
+    $I_{f_\delta}(\nu_{v_0} \| \mu) \le 2/\delta + \log 4 + \sqrt{\frac{1}{2}\log 4} + o_K(1) < 2.25 + o_K(1)$.
+\end{itemize}
+Combining left and right parts across all three cases gives
+\[
+  \WuEndpt(384\log K) \le K\log(384\log K) + 5 K + o_K(K). \qedhere
+\]
+\end{proof}
+
+% ============================================================================
+\section{Computational and Lean~4 Verification}\label{sec:verify}
+% ============================================================================
+
+Two independent standalone verification artifacts accompany this manuscript:
+\begin{enumerate}
+  \item \textbf{Standalone Python verification} (\code{verify.py})\textbf{:} Runs cleanly
+    under \code{python3 -I -B -W error verify.py} with zero warnings and zero
+    external solvers in under three seconds. Specifically:
+    \begin{itemize}
+      \item \emph{Theorem~\ref{thm:debruijn}:} Checks~\eqref{eq:ifd-skl-exact}
+        across $1{,}200$ random tuples ($\max\text{err} = 6.13 \times 10^{-15}$);
+        verifies~\eqref{eq:kolm-ode} in exact \code{fractions.Fraction} across
+        $16$ states ($0$ rational error); verifies~\eqref{eq:perc-wu-exact} and
+        \eqref{eq:perc-equiv} via zero-FFT 3D convolution and $24$-point
+        Gauss--Legendre quadrature at $\bdelta = (0.5, 1.2, 2.0)$
+        ($\text{err} = 4.31 \times 10^{-14}$) and at zero doping
+        $\bdelta = (0, 0, 0)$ ($\text{err} = 8.38 \times 10^{-11}$); verifies
+        finite-$(D_i)$ blowup invariance in exact \code{Fraction} across $128$
+        colliding states ($0$ error); and verifies Proposition~\ref{prop:riemann}'s
+        $O(1/D_0)$ collapse across $D_0 \in \{1, 2, 4, 8, 16, 32, 64\}$
+        ($\text{int\_err} = 2.35 \times 10^{-14}$).
+      \item \emph{Theorem~\ref{thm:saturation}:} Verifies~\eqref{eq:recip-link}
+        in exact \code{Fraction} across $300$ states ($0$ error); checks
+        $\log(3 + e) < 1.7437$, $2\log 2 - 1 < 0.3863$, and
+        $\log(1 + e) + 1 < 2.3133$; verifies heavy-pool zero-doping saturation
+        on a non-spread 3D hypergraph; checks exact \code{Fraction} $\Gamma = 1$
+        for Binomial-Mask $K$-boxes, $200$ random 2D decoupling and $I_{f_\delta}$
+        chain-rule instances, and $7$ admissible Steiner $t$-designs
+        $S(t, K, P)$ spanning both regimes; and exhaustively verifies
+        \eqref{eq:fourier-parseval} in exact \code{Fraction} across $6$
+        $(K, q, S, a)$ $Q_a/P_a$ cases ($0$ error), $300$ KL-sandwich checks,
+        and the zero-gap $2$-regime parity-check closure ($\max\text{err} = 4.62 \times 10^{-12}$).
+      \item \emph{Theorem~\ref{thm:impossibility}:} Exhaustively verifies
+        nonsingularity of $534$ Cauchy submatrices on $(6, 2, 23)$, exact
+        \code{Fraction} strict constant-$1$ spread on $\cF_{\mathrm{cyc}}^*(4, 2, 13)$
+        ($60$ mask-shift pairs), the deterministic overlap cap across all
+        $72{,}956$ $v_0$-free words on $(6, 2, 23)$, exact $1{,}681/1{,}681$
+        pairwise independence on $(10, 3, 41)$, the $\OrdWu$ blowup across
+        $\rho \in \{0, 0.1, 0.2, 0.3, 0.4\}$ (and $> 323 K\log K$ at $K = 10^{20}$),
+        and the direct fixed-$\delta = 2$ $\PercWuEndpt(2)$ closure.
+      \item \emph{Theorem~\ref{thm:phase}:} Verifies~\eqref{eq:mult-kern} in
+        exact \code{Fraction}, $1{,}672$ Cauchy Singleton checks,
+        \eqref{eq:mult-mds-exact} in exact \code{Fraction} ($0$ error),
+        \eqref{eq:charlier} ($\max\text{err} = 1.14 \times 10^{-13}$), balanced
+        and linear-fraction closure ($\text{err} \le 3.11 \times 10^{-4}$), and
+        rate-$1$ thinning Campbell--Mecke ($\text{err} = 1.72 \times 10^{-12}$,
+        $\E[U^2] = 1.063417 \le 2$) plus Case~1/2/3 bounds across
+        $K = 64 \dots 10^{12}$ ($\text{err} \le 2.3 \times 10^{-9}$).
+      \item \emph{Adversarial negative controls ($7/7$ rejected):} Violated
+        spread~(S) breaking the linear bound; non-heavy pool breaking
+        $2\log 2 - 1$; multi-hit pool edge $m_1(e) = 2$ breaking finite-$D_1$
+        invariance; shared cross-shift Cauchy poles breaking rank; fixed
+        $\delta = 1$ quadratic blowup on symmetric $K$-boxes; unordered
+        $\WuRHS(2\log K) > 16.7 K\log K$ on $\cF_{\mathrm{asym}}$; and strict
+        violation of dropping the $+\E|W|$ slack in~\eqref{eq:perc-equiv}.
+    \end{itemize}
+  \item \textbf{Standalone Mathlib-free Lean~4.33.1 formal checks:}
+    The companion formalization module in this package,
+    \code{lean/PoissonHypergraphSaturation.lean}, compiles cleanly
+    against Lean~4.33.1 \code{Init} alone with zero warnings, zero \code{sorry},
+    zero \code{axiom}, and zero \code{Classical.choice} across all $17$ public
+    theorems ($4$ zero-axiom theorems and $13$ \code{[propext, Quot.sound]}
+    theorems, audited via \code{\#print axioms}). Table~\ref{tab:lean}
+    summarizes all formal declarations.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.45in}@{}}
+\toprule
+Lean declaration(s) & Scope formalized (zero \code{Classical.choice}) \\
+\midrule
+\code{oddLcm12\_divisible}, &
+  12-term $\operatorname{atanh}$ enclosure for $\ln 2$, 12-term factorial \\
+\code{transcendental\_enclosures\_valid}, &
+  enclosure for $e$, and exact rational certificates for $2\ln 2 - 1 < 0.3863$, \\
+\code{saturation\_constants\_certified} &
+  $\ln(3+e) < 1.7437$, $\ln(1+e)+1 < 2.3133$, $\ln(4.5) < 1.51$,
+  $\frac{5}{3}\ln(5/2) < 1.53$, $4\ln 2 < 3$, and $128 < 288\ln 2$. \\[3pt]
+\code{binomial\_debruijn\_identity}, &
+  Exact De~Bruijn binomial identity $(h-z)\binom{h}{z} = (z+1)\binom{h}{z+1}$, \\
+\code{blowup\_multinomial\_step}, &
+  exact finite-$D_i$ multinomial placement ratio cancellation, and \\
+\code{monomer\_link\_hv\_cancel} &
+  vertex-count cancellation in $h_v / q_v(h) = S_i / \E[B_i \mid S]$. \\[3pt]
+\code{perc\_wu\_endpt\_two\_sided\_sandwich}, &
+  Universal two-sided $\PercWuEndpt$ quadrature sandwich \\
+\code{riemann\_right\_minus\_left\_exact}, &
+  with $+\E|W|$ slack (Theorem~\ref{thm:debruijn}(4)), and exact telescoping \\
+\code{riemann\_monotone\_sandwich} &
+  monotone Riemann-sum $O(1/D_0)$ sandwich (Proposition~\ref{prop:riemann}). \\[3pt]
+\code{cauchy\_pole\_budget\_lt\_k4}, &
+  Universal pole budget $K + 1 + K a < K^4$ ($K \ge 2, a \le K$), \\
+\code{cauchy\_mds\_singleton\_bound}, &
+  Cauchy MDS Singleton bound $w + h \ge a + 1$ and nullspace dimension, \\
+\code{f\_asym\_spread\_exponents}, &
+  strict constant-$1$ spread exponents for $\cF_{\mathrm{asym}}$ and $\cF_{\mathrm{cyc}}^*$, \\
+\code{f\_cyc\_spread\_exponent}, &
+  exact Binomial-Mask $\Gamma = 1$ inequalities, Theorem~\ref{thm:impossibility} \\
+\code{binomial\_mask\_gamma\_one}, &
+  Step~1 exponent margin $\frac{1/2-\rho-\eps}{1-\eps/2}+\rho < \frac{1}{2}-\frac{3}{4}\eps$, \\
+\code{thm3\_exponent\_margin}, &
+  Poisson log-moment cubic positivity $(p+q)^3 > 4 p q^2$, and \\
+\code{poisson\_log\_moment\_poly\_pos}, &
+  exact decoupling/slice-floor bounds $q \le 2(q-1)$ and $3 s \le 8(n-1)$. \\
+\code{decoupling\_and\_slice\_floors} & \\
+\bottomrule
+\end{tabular}
+\caption{All $17$ public theorems in \code{lean/PoissonHypergraphSaturation.lean} (Lean~4.33.1, Mathlib-free).}
+\label{tab:lean}
+\end{table}
+
+\begin{remark}[Verification Scope and Disclosure]
+This manuscript is an unrefereed preprint and has not undergone traditional
+human peer review. The Python verifier \code{verify.py} numerically and
+symbolically checks the finite-dimensional identities, quadrature, finite-field
+Cauchy constructions, uncancelled error bounds, and adversarial negative
+controls; the Lean~4.33.1 file \code{lean/PoissonHypergraphSaturation.lean}
+machine-checks the algebraic, combinatorial, and exact rational-constant cores
+listed in Table~\ref{tab:lean}. The full analytic, probabilistic, and
+information-theoretic proofs of Theorems~\ref{thm:debruijn}--\ref{thm:phase}
+(including continuous-time differentiation, compound-Poisson expectations,
+Campbell--Mecke identities, and Csisz\'ar's data-processing inequalities) are
+established in the written text and are not formalized end-to-end in Lean~4
+here. Zachary J. Lewis is the sole human author, with AI research assistance
+from Gemini 4 Neon.
+\end{remark}
+
+{\raggedright\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{.25em}
+
+\bibitem{alweiss2021}
+R.~Alweiss, S.~Lovett, K.~Wu, and J.~Zhang,
+\emph{Improved bounds for the sunflower lemma},
+Ann.\ of Math.\ \textbf{194} (2021), no.~3, 795--815,
+\arxivref{1908.08483}.
+
+\bibitem{bobkovledoux1998}
+S.~G.~Bobkov and M.~Ledoux,
+\emph{On modified logarithmic Sobolev inequalities for Bernoulli and Poisson measures},
+J.\ Funct.\ Anal.\ \textbf{156} (1998), no.~2, 347--365.
+
+\bibitem{csiszar1967}
+I.~Csisz\'ar,
+\emph{Information-type measures of difference of probability distributions and indirect observations},
+Studia Sci.\ Math.\ Hungar.\ \textbf{2} (1967), 299--318.
+
+\bibitem{glock2023}
+S.~Glock, D.~K\"uhn, A.~Lo, and D.~Osthus,
+\emph{The existence of designs via iterative absorption: hypergraph $F$-designs for arbitrary $F$},
+Mem.\ Amer.\ Math.\ Soc.\ \textbf{284} (2023), no.~1406,
+\arxivref{1611.06827}.
+
+\bibitem{keevash2014}
+P.~Keevash,
+\emph{The existence of designs},
+\arxivref{1401.3665} (2014).
+
+\bibitem{lastpenrose2017}
+G.~Last and M.~Penrose,
+\emph{Lectures on the Poisson Process},
+IMS Textbooks, vol.~7, Cambridge University Press, Cambridge, 2017.
+
+\bibitem{macwilliamssloane1977}
+F.~J.~MacWilliams and N.~J.~A.~Sloane,
+\emph{The Theory of Error-Correcting Codes},
+North-Holland Mathematical Library, vol.~16, North-Holland, Amsterdam, 1977.
+
+\bibitem{stam1959}
+A.~J.~Stam,
+\emph{Some inequalities satisfied by the quantities of information of Fisher and Shannon},
+Inf.\ Control \textbf{2} (1959), no.~2, 101--112.
+
+\bibitem{watanabe1960}
+S.~Watanabe,
+\emph{Information theoretical analysis of multivariate correlation},
+IBM J.\ Res.\ Dev.\ \textbf{4} (1960), no.~1, 66--82.
+
+\bibitem{wu2000}
+L.~Wu,
+\emph{A new modified logarithmic Sobolev inequality for Poisson point processes and several applications},
+Probab.\ Theory Relat.\ Fields \textbf{118} (2000), no.~3, 427--438.
+
+\end{thebibliography}
+}
+
+\end{document}
